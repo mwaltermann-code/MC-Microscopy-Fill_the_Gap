@@ -1,6 +1,6 @@
 """Datasets and data loaders for training and evaluation.
 
-Builds the team's datasets from ``data/data_pipeline.py`` with the settings of the ``data``
+Builds the datasets from ``data/data_pipeline.py`` with the settings of the ``data``
 section of a config:
 
 - train: ``DynamicInpaintingDataset`` on ``<root>/clean/train``, masks made on the fly; call

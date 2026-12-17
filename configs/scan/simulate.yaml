@@ -1,7 +1,8 @@
-# Script B: scan loop simulation (python -m scanning.simulate). Plan: scan loop plan, section 5.
+# Scan-loop simulation with the U-Net.
+# Run: python -m scanning.simulate --config configs/scan/simulate.yaml
 # Paths are relative to the repository root.
 
-model:                      # our U-Net; for another model use `predictor` + `kwargs` instead
+model:                      # U-Net; for another model use `predictor` + `kwargs` instead
   run: weights/unet_w64_2080   # frozen model (release weights, see README)
   checkpoint: last
   n_samples: 1              # prior samples, prob mode only
@@ -16,7 +17,7 @@ sequence:                   # test: date:2020-06-04 (43 frames); val: date:2020-
   clean_root: dataset/clean
 
 budgets: [50, 75, 100]      # rows scanned per frame (25 / 37.5 / 50 % of 200)
-rules: [std_grid, random, regular]   # std_grid: our method; random, regular: baselines
+rules: [std_grid, random, regular]   # std_grid: std-guided rule; random, regular: baselines
 method_label: unet          # name of std_grid in all outputs (the model whose std selects rows)
 decay: 0.9                  # decay-scored rules: factor per scan on a scanned row's score
 grid_share: 0.5             # std_grid: floor(share * N) rows on the shifting regular grid

@@ -1,4 +1,4 @@
-"""Figures for training and evaluation runs (all saved as .jpg, as the team asks).
+"""Figures for training and evaluation runs (all saved as .jpg).
 
 - ``save_panel``: a grid of example images, one row per image, columns
   masked input | ground truth | mean | samples | std | |error|. Input, truth, mean and samples

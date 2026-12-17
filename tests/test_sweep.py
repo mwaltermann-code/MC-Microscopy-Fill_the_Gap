@@ -99,18 +99,18 @@ def test_load_plan_rejects_bad_plans(tmp_path: Path, runs: list, error: type) ->
 
 def test_find_run_dirs_matches_exact_name(tmp_path: Path) -> None:
     """``A_w32`` does not pick up the directory of ``A_w32_lr1``."""
-    fake_run(tmp_path, "2026-12-15_220000", "A_w32", 1, True)
-    fake_run(tmp_path, "2026-12-15_220100", "A_w32_lr1", 1, True)
+    fake_run(tmp_path, "2000-01-01_020000", "A_w32", 1, True)
+    fake_run(tmp_path, "2000-01-01_020100", "A_w32_lr1", 1, True)
     assert [d.name for d in find_run_dirs(tmp_path, "A_w32")] == [
-        "2026-12-15_220000_A_w32"
+        "2000-01-01_020000_A_w32"
     ]
 
 
 def test_is_complete_needs_all_epochs_and_curves(tmp_path: Path) -> None:
     """Complete only with the last epoch in metrics.csv and the final curves."""
-    assert is_complete(fake_run(tmp_path, "2026-12-15_220000", "a", 3, True), 3)
-    assert not is_complete(fake_run(tmp_path, "2026-12-15_220000", "b", 2, True), 3)
-    assert not is_complete(fake_run(tmp_path, "2026-12-15_220000", "c", 3, False), 3)
+    assert is_complete(fake_run(tmp_path, "2000-01-01_020000", "a", 3, True), 3)
+    assert not is_complete(fake_run(tmp_path, "2000-01-01_020000", "b", 2, True), 3)
+    assert not is_complete(fake_run(tmp_path, "2000-01-01_020000", "c", 3, False), 3)
 
 
 def test_status_and_summary(tmp_path: Path) -> None:
@@ -126,11 +126,11 @@ def test_status_and_summary(tmp_path: Path) -> None:
         )
     )
     runs_dir = plan.runs_dir
-    fake_run(runs_dir, "2026-12-15_220000", "done", 4, True)
-    fake_run(runs_dir, "2026-12-15_230000", "done", 1, False)
-    fake_run(runs_dir, "2026-12-15_220000", "broken", 2, False)
+    fake_run(runs_dir, "2000-01-01_020000", "done", 4, True)
+    fake_run(runs_dir, "2000-01-01_030000", "done", 1, False)
+    fake_run(runs_dir, "2000-01-01_020000", "broken", 2, False)
     done, broken, never = plan.runs
-    assert run_status(plan, done) == ("done", runs_dir / "2026-12-15_220000_done")
+    assert run_status(plan, done) == ("done", runs_dir / "2000-01-01_020000_done")
     assert run_status(plan, broken)[0] == "incomplete"
     assert run_status(plan, never) == ("missing", None)
 

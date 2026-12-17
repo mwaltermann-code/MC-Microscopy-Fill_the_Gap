@@ -1,4 +1,4 @@
-"""Throughput check of the training data loader (code plan, section 12 step 1).
+"""Throughput check of the training data loader.
 
 Measures, with the loader settings of a config:
 

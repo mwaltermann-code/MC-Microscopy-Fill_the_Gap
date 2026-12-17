@@ -1,7 +1,8 @@
-# Script C: scanned-row score check (python -m scanning.score_check). Plan: scan loop plan, 4b.
+# Scanned-row score check (diagnostic): does the error on a scanned row match its line std?
+# Run: python -m scanning.score_check --config configs/scan/score_check.yaml
 # Paths are relative to the repository root.
 
-model:                      # our U-Net; for another model use `predictor` + `kwargs` instead
+model:                      # U-Net; for another model use `predictor` + `kwargs` instead
   run: weights/unet_w64_2080   # frozen model (release weights, see README)
   checkpoint: last
   n_samples: 1              # prior samples, prob mode only

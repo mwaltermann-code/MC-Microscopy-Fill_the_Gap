@@ -1,9 +1,9 @@
-"""Compare scan loop runs of several models in one set of figures (results of script B).
+"""Compare scan loop runs of several models in one set of figures (results of ``scanning.simulate``).
 
 Each model is run through ``scanning.simulate`` on the same sequence with the same budgets, seed
 and repeats; its method is named by the config key ``method_label`` (e.g. ``unet``, ``edm``).
 This script reads those run directories (no model, no GPU, no dataset needed) and draws the
-figures of script B with one line, bar or panel row per model:
+figures of ``scanning.simulate`` with one line, bar or panel row per model:
 
 - ``comparison.png``: PSNR and SSIM vs budget, MSE bars. The bar label of every method is its
   change against ``regular`` rows reconstructed by the same model (paired over frames, from the
@@ -311,7 +311,7 @@ def save_figures(folder: Path, runs: list[ScanRun], merged: Combined) -> None:
 def parse_args(argv: list[str] | None) -> argparse.Namespace:
     """Command-line options."""
     parser = argparse.ArgumentParser(
-        description="Combined figures of several scan loop runs (script B)."
+        description="Combined figures of several scan loop runs."
     )
     parser.add_argument("runs", nargs="+", type=Path, help="run directories of B")
     parser.add_argument(

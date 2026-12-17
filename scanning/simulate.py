@@ -20,7 +20,7 @@ label, so renaming does not change the results.
 All rules, budgets and repeats of one frame go through the model in one batched call.
 
 Metrics per frame (``frames.csv``): MSE, PSNR, SSIM and Pearson on the unscanned rows (SSIM and
-Pearson as in the team benchmark, ``evaluate.compute_metrics``), MSE over the whole image
+Pearson as in the benchmark, ``evaluate.compute_metrics``), MSE over the whole image
 with the measured rows pasted, coverage_90 of the calibrated std and the mean line std on the
 unscanned rows, the share of rows also scanned in the previous frame, the largest number of
 frames any row has gone unscanned, and the frame gap of the step. ``summary.csv``: per budget
@@ -453,9 +453,7 @@ def load_panel_data(path: Path) -> tuple[int, np.ndarray, PanelData]:
 
 def main(argv: list[str] | None = None) -> Path:
     """Run the scan loop simulation; returns the run directory."""
-    parser = common_args(
-        "Scan loop simulation (script B).", "configs/scan/simulate.yaml"
-    )
+    parser = common_args("Scan loop simulation.", "configs/scan/simulate.yaml")
     args = parser.parse_args(argv)
     config = load_scan_config(args.config, args.overrides)
     frames = sequence_frames(config["sequence"])

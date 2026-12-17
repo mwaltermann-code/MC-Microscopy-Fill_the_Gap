@@ -1,4 +1,4 @@
-"""Rebuild the data of the team benchmark v2 (``benchmark/dataset/``) from ``dataset/``.
+"""Rebuild the data of benchmark v2 (``benchmark/dataset/``) from ``dataset/``.
 
 The benchmark bundle in ``benchmark/`` holds code and docs only; its ``SHA256SUMS`` also lists
 every data file. This script recreates them and checks the result against ``SHA256SUMS``:
@@ -43,15 +43,19 @@ def copy_mixed_set(dataset: Path, bundle_data: Path) -> None:
     bundle_data : Path
         ``benchmark/dataset``; must not hold the A sets yet.
     """
-    for ours, theirs in SPLITS.items():
-        shutil.copytree(dataset / "clean" / ours, bundle_data / "clean" / theirs)
-        target = bundle_data / "scarred" / theirs
+    for src_split, dst_split in SPLITS.items():
         shutil.copytree(
-            dataset / "scarred" / ours,
+            dataset / "clean" / src_split, bundle_data / "clean" / dst_split
+        )
+        target = bundle_data / "scarred" / dst_split
+        shutil.copytree(
+            dataset / "scarred" / src_split,
             target,
             ignore=shutil.ignore_patterns("manifest.csv"),
         )
-        with (dataset / "scarred" / ours / "manifest.csv").open(newline="") as handle:
+        with (dataset / "scarred" / src_split / "manifest.csv").open(
+            newline=""
+        ) as handle:
             reader = csv.DictReader(handle)
             fields = reader.fieldnames
             rows = list(reader)

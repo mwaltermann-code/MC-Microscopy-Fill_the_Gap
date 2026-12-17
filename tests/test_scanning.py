@@ -296,7 +296,7 @@ def test_masked_mse_and_psnr() -> None:
     assert psnr(0.01) == pytest.approx(20.0)
 
 
-# --- script A -------------------------------------------------------------------------------
+# --- frame change -----------------------------------------------------------------------------
 
 
 def write_sequence(folder: Path, n_frames: int) -> None:
@@ -370,7 +370,7 @@ def test_frame_change_end_to_end(tmp_path: Path) -> None:
         assert (run_dir / "figures" / f"{name}.png").is_file()
 
 
-# --- script C -------------------------------------------------------------------------------
+# --- score check -----------------------------------------------------------------------------
 
 
 class _KnownFramePredictor:
@@ -453,7 +453,7 @@ def test_score_check_end_to_end(tmp_path: Path) -> None:
         assert (run_dir / "figures" / f"{name}.png").is_file()
 
 
-# --- script B -------------------------------------------------------------------------------
+# --- scan loop -------------------------------------------------------------------------------
 
 
 def test_decay_scores_shrink_per_scan_and_reset_when_unscanned() -> None:

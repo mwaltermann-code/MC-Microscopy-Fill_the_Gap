@@ -1,7 +1,7 @@
-"""Entry point: export a trained model's predictions in the team's Phase 1 benchmark format.
+"""Entry point: export a trained model's predictions in the Phase 1 benchmark format (``benchmark/``).
 
 The Phase 1 benchmark (``phase1_v2``: 52 scans per split x 3 mask patterns x 10-90 % missing
-in 10 % steps; ``phase1_v1`` had 20/40/60/90 %) is scored by the team's ``evaluate_phase1``. It expects, per manifest row, one uint16
+in 10 % steps; ``phase1_v1`` had 20/40/60/90 %) is scored by ``benchmark/src/evaluate_phase1.py``. It expects, per manifest row, one uint16
 TIFF named after the full output stem, with the measured pixels unchanged, and optionally a
 float32 std map in raw intensity units (0..65535) as ``.npy`` under the same stem.
 
@@ -27,7 +27,7 @@ Usage (from the repository root)::
     python -m evaluation.export_phase1 --run runs/<training run> \\
         --benchmark benchmark/dataset/phase1_v2 --split validation --checkpoint last
 
-Scoring is then done with the team's tools from the benchmark bundle root (``benchmark/``,
+Scoring is then done with the benchmark's tools from the benchmark bundle root (``benchmark/``,
 two levels above ``--benchmark``; the command is printed).
 """
 

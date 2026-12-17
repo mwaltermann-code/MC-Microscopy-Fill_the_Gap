@@ -271,9 +271,7 @@ def summarise_pairs(
 
 def main(argv: list[str] | None = None) -> Path:
     """Run the frame-change check; returns the run directory."""
-    parser = common_args(
-        "Frame-change check (script A).", "configs/scan/frame_change.yaml"
-    )
+    parser = common_args("Frame-change check.", "configs/scan/frame_change.yaml")
     args = parser.parse_args(argv)
     config = load_scan_config(args.config, args.overrides)
     device = torch.device(args.device)

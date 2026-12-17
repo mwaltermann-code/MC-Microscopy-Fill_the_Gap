@@ -1,7 +1,8 @@
-# Script A: frame-change check (python -m scanning.frame_change). Plan: scan loop plan, section 4.
+# Frame-change check: does the std of frame t still rank the rows of frame t+1?
+# Run: python -m scanning.frame_change --config configs/scan/frame_change.yaml
 # Paths are relative to the repository root.
 
-model:                      # our U-Net; for another model use `predictor` + `kwargs` instead
+model:                      # U-Net; for another model use `predictor` + `kwargs` instead
   run: weights/unet_w64_2080   # frozen model (release weights, see README)
   checkpoint: last
   n_samples: 1              # prior samples, prob mode only

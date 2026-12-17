@@ -8,7 +8,7 @@ lies close enough to it:
 1. draw the target ``t`` uniformly in ``target`` (e.g. [0.2, 0.8]);
 2. draw 1-3 different methods from ``pool``, with probabilities proportional to ``weights``;
    for ``t >= area_from`` the pool also holds ``area_pool`` (e.g. blobs and lakes);
-3. draw each method's settings from the ranges in ``settings`` (our own table; scar.py's
+3. draw each method's settings from the ranges in ``settings`` (a table of ranges; scar.py's
    ``SAMPLERS`` are not used);
 4. build the mask with ``scar.make_mask``; accept it if ``|coverage - t| <= tolerance`` and the
    coverage lies inside ``target``, otherwise go back to step 2.

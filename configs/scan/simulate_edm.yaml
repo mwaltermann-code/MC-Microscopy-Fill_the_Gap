@@ -1,3 +1,5 @@
+# Scan-loop simulation with the diffusion model (EDM).
+# Run: python -m scanning.simulate --config configs/scan/simulate_edm.yaml
 model:
   predictor: models.diffusion.scan_predictor:EDMPredictor
   kwargs:
@@ -17,8 +19,8 @@ sequence:                   # test: date:2020-06-04 (43 frames); val: date:2020-
   clean_root: dataset/clean
 
 budgets: [50, 75, 100]      # rows scanned per frame (25 / 37.5 / 50 % of 200)
-rules: [std_grid, random, regular]   # std_grid: our method; random, regular: baselines
-method_label: edm_severe          # name of std_grid in all outputs (the model whose std selects rows)
+rules: [std_grid, random, regular]   # std_grid: std-guided rule; random, regular: baselines
+method_label: edm                 # name of std_grid in all outputs (the model whose std selects rows)
 decay: 0.9                  # decay-scored rules: factor per scan on a scanned row's score
 grid_share: 0.5             # std_grid: floor(share * N) rows on the shifting regular grid
 seed: 0                     # frame-0 rows, random rows and ties (per budget and repeat)

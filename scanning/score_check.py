@@ -24,7 +24,7 @@ also split by rows scanned in t-1 too (``rescanned``: pure change) or not (``new
 frame gap of the step t -> t+1. Ranking per triple: Spearman of the combined score with the
 target over all rows, and the overlap (Jaccard) of the top-N rows by score and by target, for
 ``error``, ``age``, ``zero`` and ``error_scaled`` (``e / k``, k fitted on the same data, so
-in-sample). Decision rule (scan loop plan, section 4b): ``error`` if ``k`` is in ``k_range`` and its
+in-sample). Decision rule: ``error`` if ``k`` is in ``k_range`` and its
 top-N overlap is not below that of ``age``, else ``age`` with ``c``.
 
 Outputs in ``<runs-dir>/<timestamp>_score_check_<sequence>/``: ``score_check.csv`` (one row per
@@ -326,9 +326,7 @@ def row_arrays(
 
 def main(argv: list[str] | None = None) -> Path:
     """Run the score check; returns the run directory."""
-    parser = common_args(
-        "Scanned-row score check (script C).", "configs/scan/score_check.yaml"
-    )
+    parser = common_args("Scanned-row score check.", "configs/scan/score_check.yaml")
     args = parser.parse_args(argv)
     config = load_scan_config(args.config, args.overrides)
     frames = sequence_frames(config["sequence"])

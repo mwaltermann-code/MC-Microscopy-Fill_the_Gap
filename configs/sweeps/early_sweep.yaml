@@ -1,11 +1,12 @@
-# Sweep plan for night 1 (2026-12-15/16). Run with:
-#   python -m training.sweep --plan configs/sweeps/night1.yaml
+# Early sweep of width, learning rate and output head (5-50 % masks; results in
+# results/training/unet_early_sweep.csv). Run with:
+#   python -m training.sweep --plan configs/sweeps/early_sweep.yaml
 # Runs train one at a time in this order; the most important come first, so a sweep stopped
 # early still answers the main questions. Time estimates from measured epoch times on the
 # RTX 3090 (width 32: ~18 s/epoch mean and gaussian, ~25 s prob; width 48: ~30 s; width 64:
 # ~40 s); about 9.5 h in total.
 config: configs/dry_run.yaml
-runs_dir: runs/night1
+runs_dir: runs/early_sweep
 set:
   - model.variance_head=detached
 

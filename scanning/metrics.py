@@ -198,7 +198,7 @@ def bootstrap_ci(
 def ssim_pearson(
     truth: np.ndarray, reconstruction: np.ndarray, rows: np.ndarray
 ) -> dict[str, float]:
-    """SSIM and Pearson on the selected rows, as the team benchmark computes them.
+    """SSIM and Pearson on the selected rows, as the benchmark computes them.
 
     Uses ``evaluate.compute_metrics`` (SSIM map of the whole image averaged over the selected
     pixels; Pearson over the selected pixels); the reconstruction is clipped to [0, 1].

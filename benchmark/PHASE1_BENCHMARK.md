@@ -1,6 +1,6 @@
 # Phase 1 | Shared microscopy benchmark v2.0
 
-## Quick start for a teammate
+## Quick start
 
 Run from the extracted bundle root with Python 3.12. No GPU or diffusion dependencies are needed for the shared tools. The bundle includes both datasets. Keep the two splits separate.
 
@@ -42,7 +42,7 @@ diff dataset/phase1_v2/scarred/test/manifest.csv regenerated/scarred/test/manife
 python -m src.generate_phase1_dataset --output regenerated --verify-only --package
 ```
 
-Use a fresh output directory. Defaults are the canonical settings. The command records arguments in benchmark_config.json. A changed output location changes this metadata file. Compare manifests and individual image hashes for reproduction. New mask rules or scoring conventions require a new version. Do not mix variants between teams.
+Use a fresh output directory. Defaults are the canonical settings. The command records arguments in benchmark_config.json. A changed output location changes this metadata file. Compare manifests and individual image hashes for reproduction. New mask rules or scoring conventions require a new version..
 
 | Missing | Missing pixels | Removed rows for row masks | Retained rows |
 |---|---:|---:|---:|

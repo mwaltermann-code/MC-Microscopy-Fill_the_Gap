@@ -8,7 +8,7 @@ same units; ``std`` is None for a model without uncertainty.
 
 Model section of a scanning config (keys)::
 
-    run: runs/<training run>        # our U-Net (UNetPredictor), or ...
+    run: runs/<training run>        # U-Net (UNetPredictor), or ...
     checkpoint: last
     n_samples: 1                    # prior samples (prob mode only)
     seed: 0
@@ -19,7 +19,7 @@ Calibration section: ``from: runs/<evaluation run>`` (reads ``calibration.json``
 <file>.json`` (a JSON file with a ``scale`` key) or ``scale: <number>``; the std is
 multiplied by that scale.
 
-A model with a per-image function in the convention of the team benchmark
+A model with a per-image function in the convention of the benchmark
 (``predict(image, missing)``, ``missing`` True = not measured) is wrapped by
 ``FunctionPredictor``; the factory then only returns ``FunctionPredictor(function)``.
 """
@@ -106,7 +106,7 @@ ImageFunction = Callable[
 
 
 class FunctionPredictor:
-    """Predictor from a function that fills in one image (team benchmark convention).
+    """Predictor from a function that fills in one image (benchmark convention).
 
     ``function(image, missing)`` gets one frame ``image`` ``[H, W]`` float32 in normalised
     units (raw / 65535) with the unscanned rows set to 0, and ``missing`` ``[H, W]`` bool

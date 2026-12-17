@@ -1,4 +1,4 @@
-# Exact versions the tests passed with (Python 3.12.16, Linux, CUDA 13.2 wheels), 2026-12-17.
+# Exact versions the tests passed with (Python 3.12.16, Linux, CUDA 13.2 wheels).
 # Install: pip install -r requirements-lock.txt && pip install -e . --no-deps
 absl-py==2.5.1
 contourpy==1.4.0

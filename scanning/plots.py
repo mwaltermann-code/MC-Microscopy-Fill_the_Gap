@@ -327,7 +327,7 @@ def save_frame_change_figures(
     summary: dict[str, Any],
     config: dict[str, Any],
 ) -> None:
-    """All figures of the frame-change check (script A)."""
+    """All figures of the frame-change check (``scanning.frame_change``)."""
     budgets = [r.n_rows for r in results]
     lags = [int(lag) for lag in config["lags"]]
     figure_budget = int(config["figure_budget"])
@@ -348,7 +348,7 @@ def save_frame_change_figures(
     save_strip(folder / "strip.png", truth, frames, main, int(config["strip_frames"]))
 
 
-# --- script C -------------------------------------------------------------------------------
+# --- score check -----------------------------------------------------------------------------
 
 _MODE_LABELS = {
     "error": "observed error",
@@ -460,7 +460,7 @@ def save_score_check_figures(
     summary: dict[str, Any],
     config: dict[str, Any],
 ) -> None:
-    """All figures of the score check (script C)."""
+    """All figures of the score check (``scanning.score_check``)."""
     budgets = [r.n_rows for r in results]
     figure_budget = int(config["figure_budget"])
     if figure_budget not in budgets:
@@ -472,7 +472,7 @@ def save_score_check_figures(
     save_ranking_vs_budget(folder / "ranking_vs_budget.png", summary)
 
 
-# --- script B -------------------------------------------------------------------------------
+# --- scan loop -------------------------------------------------------------------------------
 
 BASELINE_STYLES = {"random": (MUTED, "--"), "regular": (TEXT, "--")}
 METHOD_COLORS = (SERIES[6], SERIES[0], SERIES[1], SERIES[2])
@@ -786,7 +786,7 @@ def save_simulate_figures(
     budgets: list[int],
     figure_budget: int,
 ) -> None:
-    """All figures of the scan loop simulation (script B).
+    """All figures of the scan loop simulation (``scanning.simulate``).
 
     ``rules`` and ``methods`` are the names in the outputs. ``panel`` maps
     ``(budget, name)`` to ``(scanned, mean, std)`` of frame ``panel_step`` (repeat 0); one

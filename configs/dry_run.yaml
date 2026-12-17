@@ -23,7 +23,7 @@ model:
   latent_channels: [16, 32, 64, 128]
   fcomb_layers: 3
   fcomb_width: 32
-  logvar_clamp: [-14, -4]       # upper -4: std <= 0.135; 2 allowed absurd std up to 2.7 (I-0002)
+  logvar_clamp: [-14, -4]       # upper -4: std <= 0.135; 2 allowed absurd std up to 2.7
   logvar_clamp_mode: soft       # soft keeps a gradient at the bounds; hard (old) does not
   variance_head: detached       # detached (NLL trains only its own head) | shared
   log_sigma_clamp: [-6, 4]

@@ -43,7 +43,7 @@ python -m models.diffusion.train \
 ## Full training
 
 The default command uses the width-48, bottleneck-attention architecture,
-BF16, EMA, and the settings in the challenge plan:
+BF16, EMA and the default training settings:
 
 ```bash
 CUDA_VISIBLE_DEVICES=0 python -m models.diffusion.train \
@@ -128,9 +128,8 @@ not model selection.
 ## Monitoring and comparing experiments
 
 Use a distinct output directory per experiment. The width-48 and width-64
-commands above enable tracking automatically. Install the updated ML requirements
-with `uv pip install -r venv/requirements-ml.txt`. From the project root run
-`tensorboard --logdir runs` and open http://localhost:6006.
+commands above enable tracking automatically. With TensorBoard installed, run
+`tensorboard --logdir runs` from the repository root and open http://localhost:6006.
 
 - `training_history.csv` records interval mean loss, pre-clipping gradient norm
   and learning rate every 25 updates and at the final update.

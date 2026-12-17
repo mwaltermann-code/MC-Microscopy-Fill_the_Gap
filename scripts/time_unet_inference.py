@@ -61,7 +61,7 @@ def time_batches(model, x, batch, device, bf16, channels_last, warmup, repeats):
 
 def main() -> None:
     p = argparse.ArgumentParser()
-    p.add_argument("--run", default="runs/2026-12-16_203044_gaussian_w64_2080")
+    p.add_argument("--run", default="weights/unet_w64_2080")
     p.add_argument("--checkpoint", default="last")
     p.add_argument(
         "--manifest", default="benchmark/dataset/phase1_v2/scarred/test/manifest.csv"

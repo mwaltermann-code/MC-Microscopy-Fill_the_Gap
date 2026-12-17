@@ -4,8 +4,8 @@
   scheduler state. Kept: ``model``, ``config``, ``epoch``, ``step``, ``val_mse``. Written to
   ``weights/unet_w64_2080/checkpoints/last.pt`` next to the committed ``config.yaml``, so
   ``weights/unet_w64_2080`` works as ``--run`` / ``model.run`` like a training run.
-- Diffusion (EDM "Severe"): the ``ema`` weights and ``model_config`` of ``best.pt`` of
-  ``edm-w64-mask60-90`` (update 28000), plus its metadata; no raw weights, no optimizer.
+- Diffusion (EDM): the ``ema`` weights and ``model_config`` of the training checkpoint
+  ``best.pt`` of the final fine-tuning run (update 28000), plus its metadata; no raw weights, no optimizer.
   The source file is checked against its SHA-256 first. Written to
   ``weights/edm_w64_mask60_90/best.pt``; the diffusion code reads the ``ema`` key.
 
@@ -15,8 +15,8 @@ Each output is loaded once more and its tensors are compared with the source. A 
 Run from the repository root:
 
     python -m scripts.export_weights \\
-        --unet <team repo>/runs/2026-12-16_203044_gaussian_w64_2080/checkpoints/last.pt \\
-        --edm <team repo>/runs/edm-w64-mask60-90/best.pt \\
+        --unet <U-Net training run>/checkpoints/last.pt \\
+        --edm <EDM training run>/best.pt \\
         --report results/weights.json
 """
 
@@ -30,7 +30,7 @@ from typing import Any
 
 import torch
 
-# SHA-256 of best.pt as recorded by the teammate (results/phase1b/severe/trained.json)
+# SHA-256 of the EDM training checkpoint best.pt (recorded when the run finished)
 EDM_SHA256 = "bffd327c444d516be14d5e5eb2fa093659bceb6df291cfd7dbcad345c26f0132"
 UNET_OUT = Path("weights/unet_w64_2080/checkpoints/last.pt")
 EDM_OUT = Path("weights/edm_w64_mask60_90/best.pt")
@@ -89,7 +89,6 @@ def export_unet(source: Path, out: Path) -> dict[str, Any]:
     model = ProbUNet.from_config(loaded["config"]["model"])
     model.load_state_dict(loaded["model"])
     return {
-        "source": public_path(source),
         "source_bytes": source.stat().st_size,
         "output": str(out),
         "bytes": out.stat().st_size,
@@ -125,7 +124,6 @@ def export_edm(source: Path, out: Path) -> dict[str, Any]:
     model = model_from_config(loaded["model_config"])
     model.load_state_dict(loaded["ema"])
     return {
-        "source": public_path(source),
         "source_bytes": source.stat().st_size,
         "source_sha256": digest,
         "output": str(out),

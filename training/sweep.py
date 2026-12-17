@@ -1,6 +1,6 @@
 """Run a queue of training runs (a sweep) one after another and summarise them.
 
-A plan file (YAML, see ``configs/sweeps/night1.yaml``) names a base config, a parent folder for
+A plan file (YAML, see ``configs/sweeps/early_sweep.yaml``) names a base config, a parent folder for
 the runs and a list of run entries. Each entry has a ``name`` and ``set`` (overrides as for
 ``training.train --set``); an optional ``grid`` expands it into the Cartesian product of its
 axes. An axis maps a tag to a list of overrides; the run name is the entry name plus the tags::
@@ -14,7 +14,7 @@ axes. An axis maps a tag to a list of overrides; the run name is the entry name 
 gives ``A2_mean_w32_lr1e-4``, ``A2_mean_w32_lr1e-3``, ``A2_mean_w48_lr1e-4``, ...
 
 Before anything runs, every run's config is resolved and validated, so a typo stops the sweep
-at once and not at 3 a.m. Runs are trained one at a time in plan order (the GPU is the
+at once and not hours later. Runs are trained one at a time in plan order (the GPU is the
 bottleneck, so parallel runs would not finish sooner), each as a ``training.train`` subprocess
 whose output goes to ``<runs_dir>/logs/<name>.log``. A run counts as done when its directory
 ``<runs_dir>/<timestamp>_<name>/`` has all epochs in ``metrics.csv`` and ``figures/curves.jpg``;
@@ -24,9 +24,9 @@ with its status, the metrics of its best epoch (lowest ``val_mse``) and its timi
 
 Usage::
 
-    python -m training.sweep --plan configs/sweeps/night1.yaml           # run the sweep
-    python -m training.sweep --plan configs/sweeps/night1.yaml --list    # check, show status
-    python -m training.sweep --plan configs/sweeps/night1.yaml --summary # only summary.csv
+    python -m training.sweep --plan configs/sweeps/early_sweep.yaml           # run the sweep
+    python -m training.sweep --plan configs/sweeps/early_sweep.yaml --list    # check, show status
+    python -m training.sweep --plan configs/sweeps/early_sweep.yaml --summary # only summary.csv
 """
 
 from __future__ import annotations

@@ -18,7 +18,7 @@ Steps:
 3. Measured pixels are pasted back with their exact raw values; std is 0 there. Written as
    float32 .tif in raw units (0..65535) under the scarred image's file stem:
    ``recon_mean/``, ``std_mean/``, ``recon_sample/``, ``std_sample/`` (std calibrated).
-4. Scores per image with ``evaluate.compute_metrics`` (same code as the team's CLI) to
+4. Scores per image with ``evaluate.compute_metrics`` (same code as the benchmark's CLI) to
    ``scores_<output>.csv``, with damage types and coverage from the manifest; pooled numbers
    in ``summary.json``. The official CLI can be run on the same folders.
 5. Figures (.jpg) in ``figures/``.
