@@ -1,0 +1,48 @@
+{
+  "what": "U-Net inference time per image: forward pass + mean/std, data loading excluded",
+  "run": "runs/2026-12-16_203044_gaussian_w64_2080",
+  "checkpoint": "last",
+  "epoch": 150,
+  "parameters": 19594114,
+  "samples_per_std": 1,
+  "inputs": "phase1_team_v2/dataset/phase1_v2/scarred/test/manifest.csv, first 64 rows, shape [2, 200, 300]",
+  "warmup_batches": 3,
+  "torch": "2.15.0+cu132",
+  "date": "2026-12-17T16:00:22",
+  "command": "../../scripts/time_unet_inference.py --out ../../results/unet_inference_time.json",
+  "results": [
+    {
+      "device": "NVIDIA GeForce RTX 3090",
+      "device_type": "cuda",
+      "batch_size": 1,
+      "bf16": true,
+      "timed_batches": 20,
+      "mean_seconds_per_image": 0.007224299549125135,
+      "median_seconds_per_image": 0.00722284393850714,
+      "min_seconds_per_image": 0.007214813027530909,
+      "peak_allocated_MiB": 261.13232421875
+    },
+    {
+      "device": "NVIDIA GeForce RTX 3090",
+      "device_type": "cuda",
+      "batch_size": 8,
+      "bf16": true,
+      "timed_batches": 20,
+      "mean_seconds_per_image": 0.004025229641410988,
+      "median_seconds_per_image": 0.00401445318129845,
+      "min_seconds_per_image": 0.00395198812475428,
+      "peak_allocated_MiB": 1292.5927734375
+    },
+    {
+      "device": "x86_64",
+      "device_type": "cpu",
+      "batch_size": 1,
+      "bf16": false,
+      "timed_batches": 5,
+      "mean_seconds_per_image": 0.2128995034378022,
+      "median_seconds_per_image": 0.20948688685894012,
+      "min_seconds_per_image": 0.2025352232158184,
+      "cpu_threads": 10
+    }
+  ]
+}

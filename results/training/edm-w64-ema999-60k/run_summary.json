@@ -1,0 +1,15 @@
+{
+  "width": 64,
+  "parameters": 12964673,
+  "seed": 1,
+  "batch_size": 16,
+  "precision": "bf16",
+  "best_update": 52000,
+  "missing_MSE": 5.34100646789532e-05,
+  "PSNR": 45.016185052506586,
+  "SSIM": 0.9904503186335248,
+  "spectrum_error": 0.041067500988098395,
+  "update": 60000,
+  "elapsed_seconds": 7391.375,
+  "peak_gpu_MiB": 14615.92
+}

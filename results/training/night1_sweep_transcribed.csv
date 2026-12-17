@@ -1,0 +1,15 @@
+# Transcribed from the project log (2026-12-16); the sweep's summary.csv was deleted. Early U-Net sweep, 5-50 % masking (not the final 20-80 % model), 50 epochs unless noted.
+# Validation masked MSE / PSNR at the best epoch. Ranges = min-max over the runs of the group; empty = not recorded. Single seeds except group A1.
+# 20 runs in total; the log has no number for A2 width 64 at lr 1e-4, so that run is missing here.
+group,mode,width,lr,epochs,runs,val_mse_min,val_mse_max,val_psnr_min_db,val_psnr_max_db,note
+A1,mean,32,3e-4,50,3,4.10e-5,4.43e-5,43.53,43.88,seed spread (seeds 1-3); reference
+A2,mean,32,1e-3,50,1,4.11e-5,4.11e-5,,,tie with the seed spread
+A2,mean,32,1e-4,50,1,6.07e-5,6.07e-5,42.17,42.17,clearly worse
+A2,mean,48,3e-4 / 1e-3,50,2,3.89e-5,3.93e-5,,,borderline (~44.1 dB)
+A2,mean,48,1e-4,50,1,4.84e-5,4.84e-5,,,clearly worse
+A2,mean,64,3e-4,50,1,3.72e-5,3.72e-5,44.29,44.29,clearly better
+A2,mean,64,1e-3,50,1,3.62e-5,3.62e-5,44.41,44.41,clearly better
+A3,mean,32,,150,1,3.74e-5,3.74e-5,,,best epoch 92; last epoch 4.08e-5
+A3,mean,64,,150,1,3.41e-5,3.41e-5,44.67,44.67,best epoch 100; last epoch 44.37 dB
+B,gaussian,32,,50,1,4.44e-5,4.44e-5,,,variance head detached; tie
+B,prob,32,,50,6,4.00e-5,4.26e-5,,,beta {1; 0.1; 0.01} x latent_dim {2; 6}; latent unused (KL 0.0008-0.19)

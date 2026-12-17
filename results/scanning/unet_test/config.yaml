@@ -1,0 +1,28 @@
+model:
+  run: runs/2026-12-16_203044_gaussian_w64_2080
+  checkpoint: last
+  n_samples: 1
+  seed: 0
+calibration:
+  from: runs/2026-12-16_224612_phase1_gaussian_w64_2080_validation
+sequence:
+  manifest: dataset/data_analysis/split_manifest.csv
+  group: date:2020-06-04
+  clean_root: dataset/clean
+budgets:
+- 50
+- 75
+- 100
+rules:
+- std_grid
+- random
+- regular
+method_label: unet
+decay: 0.9
+grid_share: 0.5
+seed: 0
+repeats: 3
+bootstrap: 2000
+figure_budget: 75
+save_maps: false
+batch_size: 16

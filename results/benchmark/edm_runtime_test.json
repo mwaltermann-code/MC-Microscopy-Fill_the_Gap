@@ -1,0 +1,11 @@
+{
+  "device": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "parameters": 12964673,
+  "batch_size": 8,
+  "precision": "bf16",
+  "warmup_batches": 1,
+  "first_batch_seconds_per_image": 4.238076945883222,
+  "mean_seconds_per_image": 4.181204092555812,
+  "median_seconds_per_image": 4.180394919589162,
+  "peak_allocated_MiB": 1310.08740234375
+}

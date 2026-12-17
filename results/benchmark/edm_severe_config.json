@@ -1,0 +1,8 @@
+{
+  "model": "Severe",
+  "low": 0.6,
+  "high": 0.9,
+  "updates": 30000,
+  "initial": "e5e9ced56b4f0278ff1cc173b68f5a51daacc66cacf8c193f98600430d37e3a8",
+  "output": "runs/edm-w64-mask60-90"
+}

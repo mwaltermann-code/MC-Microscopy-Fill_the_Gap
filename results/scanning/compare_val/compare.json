@@ -1,0 +1,23 @@
+{
+  "runs": [
+    "runs/2026-12-17_133158_scan_2020-06-16",
+    "runs/2026-12-17_135602_edm_severe/2026-12-17_135609_scan_2020-06-16"
+  ],
+  "labels": [
+    "unet",
+    "edm_severe"
+  ],
+  "repeats": [
+    3,
+    3
+  ],
+  "baselines": "all",
+  "shown": [
+    "random (unet)",
+    "regular (unet)",
+    "random (edm_severe)",
+    "regular (edm_severe)",
+    "unet",
+    "edm_severe"
+  ]
+}

@@ -1,0 +1,72 @@
+{
+  "image": "026.gwy (2).tiff",
+  "pattern": "random_rows",
+  "percent": 60,
+  "benchmark_manifest": "benchmark/dataset/phase1_v2/scarred/test/manifest.csv",
+  "unet_weights": "weights/unet_w64_2080/checkpoints/last.pt",
+  "edm_weights": "weights/edm_w64_mask60_90/best.pt",
+  "edm_settings": {
+    "samples": 32,
+    "steps": 24,
+    "sigma_max": 5.0,
+    "rho": 7.0,
+    "seed": 20000,
+    "precision": "bf16"
+  },
+  "device": "NVIDIA GeForce RTX 3090",
+  "unet_train_masks": [
+    {
+      "coverage": 0.57625,
+      "methods": [
+        "regular_rows",
+        "lakes",
+        "blobs"
+      ]
+    },
+    {
+      "coverage": 0.46136666666666665,
+      "methods": [
+        "random_rows",
+        "lines"
+      ]
+    },
+    {
+      "coverage": 0.375,
+      "methods": [
+        "random_rows"
+      ]
+    }
+  ],
+  "edm_train_masks": [
+    {
+      "coverage": 0.79,
+      "methods": [
+        "pixel_runs"
+      ]
+    },
+    {
+      "coverage": 0.75,
+      "methods": [
+        "random_rows"
+      ]
+    },
+    {
+      "coverage": 0.68,
+      "methods": [
+        "pixel_runs"
+      ]
+    }
+  ],
+  "models": {
+    "unet": {
+      "masked_psnr_db": 32.036552643825694,
+      "coverage_90": 0.8980555555555556,
+      "std_scale": 0.9200989771905254
+    },
+    "edm": {
+      "masked_psnr_db": 32.83969821098934,
+      "coverage_90": 0.97925,
+      "std_scale": 1.8956600351536528
+    }
+  }
+}

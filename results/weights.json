@@ -1,0 +1,21 @@
+{
+  "unet": {
+    "source": "runs/2026-12-16_203044_gaussian_w64_2080/checkpoints/last.pt",
+    "source_bytes": 235203829,
+    "output": "weights/unet_w64_2080/checkpoints/last.pt",
+    "bytes": 78399597,
+    "sha256": "4f4546a84545873cdf3976b5115530078aa0c8173f4875e145e8b1c738732140",
+    "epoch": 150,
+    "parameters": 19594114
+  },
+  "edm": {
+    "source": "runs/edm-w64-mask60-90/best.pt",
+    "source_bytes": 207713199,
+    "source_sha256": "bffd327c444d516be14d5e5eb2fa093659bceb6df291cfd7dbcad345c26f0132",
+    "output": "weights/edm_w64_mask60_90/best.pt",
+    "bytes": 51911554,
+    "sha256": "1f12f3703d8bbb1d2398d075a3739eb6cad65c7896e94add0ef322ee8370589c",
+    "update": 28000,
+    "parameters": 12964673
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "examples": 156,
+  "uncertainty_scale": 1.1028208631150265,
+  "checkpoint": "runs/edm-w64-mask60-90/best.pt",
+  "steps": 24,
+  "samples": 32,
+  "sigma_max": 5.0,
+  "metrics": {
+    "coverage": 0.2772867948717948,
+    "seed": 2248901837.820513,
+    "missing_fraction": 0.27728685897435895,
+    "MSE": 486065.23416743067,
+    "PSNR": 40.19718605917503,
+    "SSIM": 0.9906451438867728,
+    "Pearson": 0.9927365817310749,
+    "MAE": 230.97679965717782,
+    "NRMSE": 0.010156382880541189,
+    "max_error": 16505.641025641027,
+    "full_MSE": 145379.28838108975,
+    "full_PSNR": 46.28886079356975,
+    "full_SSIM": 0.9928379930338488,
+    "full_Pearson": 0.9977619600705105,
+    "gradient_Pearson": 0.9411741044472254,
+    "distribution_distance": 0.0021530127130074653,
+    "spectrum_error": 0.050394776705898744,
+    "uncertainty_vs_error_Pearson": 0.7133513979422937,
+    "coverage_90": 0.9073384261406644
+  }
+}

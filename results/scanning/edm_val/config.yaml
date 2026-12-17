@@ -1,0 +1,33 @@
+model:
+  predictor: src.diffusion.scan_predictor:EDMPredictor
+  kwargs:
+    checkpoint: runs/edm-w64-mask60-90/best.pt
+    samples: 32
+    steps: 24
+    sigma_max: 5.0
+    rho: 7.0
+    precision: bf16
+    seed: 20000
+calibration:
+  from: results/phase1b/severe/controlled/validation/uncertainty_calibration.json
+sequence:
+  manifest: dataset/data_analysis/split_manifest.csv
+  group: date:2020-06-16
+  clean_root: dataset/clean
+budgets:
+- 50
+- 75
+- 100
+rules:
+- std_grid
+- random
+- regular
+method_label: edm_severe
+decay: 0.9
+grid_share: 0.5
+seed: 0
+repeats: 3
+bootstrap: 2000
+figure_budget: 75
+save_maps: false
+batch_size: 8
