@@ -1,0 +1,172 @@
+seed: 1
+data:
+  root: dataset
+  variants_per_image: 10
+  val_split: val_2080
+  target_masks:
+    target:
+    - 0.2
+    - 0.8
+    tolerance: 0.05
+    methods_per_mask:
+    - 1
+    - 3
+    pool:
+    - random_rows
+    - pixel_runs
+    - lines
+    - regular_rows
+    area_pool:
+    - blobs
+    - lakes
+    area_from: 0.5
+    max_tries: 1000
+    weights:
+      random_rows: 2
+      regular_rows: 2
+      pixel_runs: 1
+      lines: 1
+      blobs: 1
+      lakes: 1
+    settings:
+      random_rows:
+        fraction:
+          uniform:
+          - 0.05
+          - 0.8
+      regular_rows:
+        interval:
+          integers:
+          - 2
+          - 8
+        offset:
+          integers:
+          - 0
+          - 7
+        keep_every:
+          choice:
+          - false
+          - true
+      pixel_runs:
+        fraction_lines:
+          uniform:
+          - 0.1
+          - 1.0
+        length_range:
+        - integers:
+          - 2
+          - 8
+        - integers:
+          - 10
+          - 40
+        gap_range:
+        - integers:
+          - 2
+          - 20
+        - integers:
+          - 20
+          - 120
+        direction:
+          choice:
+          - horizontal
+          - vertical
+      lines:
+        n_lines:
+          integers:
+          - 10
+          - 200
+        thickness:
+          integers:
+          - 1
+          - 6
+        orientation:
+          choice:
+          - horizontal
+          - vertical
+          - diagonal
+          - mixed
+      blobs:
+        n_blobs:
+          integers:
+          - 50
+          - 600
+        size_range:
+        - 1
+        - integers:
+          - 20
+          - 100
+      lakes:
+        n_lakes:
+          integers:
+          - 2
+          - 20
+        size_range:
+        - integers:
+          - 10
+          - 60
+        - integers:
+          - 60
+          - 400
+        roughness:
+          uniform:
+          - 0.2
+          - 0.8
+  flips: true
+  batch_size: 32
+  num_workers: 12
+  prefetch_factor: 4
+  persistent_workers: true
+  pin_memory: true
+model:
+  mode: gaussian
+  channels:
+  - 64
+  - 128
+  - 256
+  - 512
+  bottleneck: 512
+  norm_groups: 8
+  latent_dim: 6
+  latent_channels:
+  - 16
+  - 32
+  - 64
+  - 128
+  fcomb_layers: 3
+  fcomb_width: 32
+  logvar_clamp:
+  - -14
+  - -4
+  logvar_clamp_mode: soft
+  variance_head: detached
+  log_sigma_clamp:
+  - -6
+  - 4
+loss:
+  likelihood: gaussian
+  lambda_nll: 1.0
+  beta: 1.0
+  kl_warmup_epochs: 5
+optim:
+  lr: 0.0003
+  weight_decay: 0.0001
+  warmup_epochs: 1
+  epochs: 150
+  grad_clip: 1.0
+  bf16: true
+  compile: false
+  channels_last: true
+  cudnn_benchmark: true
+  tf32: true
+train:
+  log_every: 20
+  val_samples: 8
+  panel_every: 5
+  panel_indices:
+  - 0
+  - 40
+  - 80
+  - 120
+eval:
+  samples: 32
+  calibration_level: 0.9

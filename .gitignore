@@ -25,3 +25,6 @@ build/
 .DS_Store
 Thumbs.db
 .env
+
+# Released weights (attached to the GitHub release, not committed)
+weights/**/*.pt

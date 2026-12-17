@@ -141,7 +141,9 @@ def main() -> None:
 
     checkpoint = torch.load(args.checkpoint, map_location=device, weights_only=False)
     model = model_from_config(checkpoint["model_config"]).to(device)
-    model.load_state_dict(checkpoint.get("ema", checkpoint["model"]))
+    model.load_state_dict(
+        checkpoint["ema"] if "ema" in checkpoint else checkpoint["model"]
+    )
     model.eval()
 
     if args.retained_rows is None:
