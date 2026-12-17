@@ -1,6 +1,6 @@
 # F1_data_masks
 
-Data and mask types. Top: one AFM test scan (026.gwy (2).tiff, 200 x 300 px) and
+Data and mask types. Top: one SICM test scan (026.gwy (2).tiff, 200 x 300 px) and
 the three benchmark mask patterns at 60 % missing (benchmark v2). Middle:
 three U-Net training masks (target coverage 20-80 %, 1-3 combined damage types incl. lines,
 blobs and lakes). Bottom: three diffusion training masks (one pattern, 60-90 %). Masks drawn

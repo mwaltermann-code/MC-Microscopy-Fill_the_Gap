@@ -162,7 +162,7 @@ def f1_data_masks() -> None:
     meta = json.loads((RESULTS / "examples/examples.json").read_text())
     fig, axes = plt.subplots(3, 4, figsize=(7.2, 4.3), gridspec_kw={"wspace": 0.06})
     axes[0, 0].imshow(z["clean"], cmap="gray")
-    image_axis(axes[0, 0], "AFM scan\n(test split)")
+    image_axis(axes[0, 0], "SICM scan\n(test split)")
     for ax, pattern in zip(axes[0, 1:], PATTERNS):
         ax.imshow(z[f"bench_mask_{pattern}"], cmap=MASK_CMAP, vmin=0, vmax=1)
         image_axis(ax, f"Benchmark mask:\n{PATTERN_LABEL[pattern].lower()}")
@@ -203,7 +203,7 @@ def f1_data_masks() -> None:
         fig,
         "F1_data_masks",
         ["results/examples/examples.npz", "results/examples/examples.json"],
-        f"""Data and mask types. Top: one AFM test scan ({meta["image"]}, 200 x 300 px) and
+        f"""Data and mask types. Top: one SICM test scan ({meta["image"]}, 200 x 300 px) and
 the three benchmark mask patterns at {meta["percent"]} % missing (benchmark v2). Middle:
 three U-Net training masks (target coverage 20-80 %, 1-3 combined damage types incl. lines,
 blobs and lakes). Bottom: three diffusion training masks (one pattern, 60-90 %). Masks drawn
