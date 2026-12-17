@@ -1,6 +1,5 @@
 {
   "unet": {
-    "source": "runs/2026-12-16_203044_gaussian_w64_2080/checkpoints/last.pt",
     "source_bytes": 235203829,
     "output": "weights/unet_w64_2080/checkpoints/last.pt",
     "bytes": 78399597,
@@ -9,7 +8,6 @@
     "parameters": 19594114
   },
   "edm": {
-    "source": "runs/edm-w64-mask60-90/best.pt",
     "source_bytes": 207713199,
     "source_sha256": "bffd327c444d516be14d5e5eb2fa093659bceb6df291cfd7dbcad345c26f0132",
     "output": "weights/edm_w64_mask60_90/best.pt",

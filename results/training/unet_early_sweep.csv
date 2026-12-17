@@ -1,6 +1,6 @@
-# Transcribed from the project log (2026-12-16); the sweep's summary.csv was deleted. Early U-Net sweep, 5-50 % masking (not the final 20-80 % model), 50 epochs unless noted.
-# Validation masked MSE / PSNR at the best epoch. Ranges = min-max over the runs of the group; empty = not recorded. Single seeds except group A1.
-# 20 runs in total; the log has no number for A2 width 64 at lr 1e-4, so that run is missing here.
+# Early U-Net sweep (width, learning rate, output head) at 5-50 % masks; not the final model. Config: configs/sweeps/early_sweep.yaml.
+# Numbers recorded by hand from the sweep's summary, which was not kept. Validation masked MSE / PSNR at the best epoch; ranges = min-max over the runs of a group; empty = not recorded. Single seeds except group A1.
+# 20 runs in total; no number was recorded for A2 width 64 at lr 1e-4, so that run is missing here.
 group,mode,width,lr,epochs,runs,val_mse_min,val_mse_max,val_psnr_min_db,val_psnr_max_db,note
 A1,mean,32,3e-4,50,3,4.10e-5,4.43e-5,43.53,43.88,seed spread (seeds 1-3); reference
 A2,mean,32,1e-3,50,1,4.11e-5,4.11e-5,,,tie with the seed spread

@@ -1,11 +1,11 @@
 {
   "rules": [
-    "edm_severe",
+    "edm",
     "random",
     "regular"
   ],
   "names": {
-    "std_grid": "edm_severe",
+    "std_grid": "edm",
     "random": "random",
     "regular": "regular"
   },
@@ -17,7 +17,7 @@
   "rows": [
     {
       "budget": 50,
-      "rule": "edm_severe",
+      "rule": "edm",
       "masked_mse": 0.0002594089954207563,
       "masked_mse_low": 0.000249309520731187,
       "masked_mse_high": 0.0002694538531793041,
@@ -113,7 +113,7 @@
     },
     {
       "budget": 75,
-      "rule": "edm_severe",
+      "rule": "edm",
       "masked_mse": 0.00013736706464871553,
       "masked_mse_low": 0.00013048528533903577,
       "masked_mse_high": 0.00014514538313385917,
@@ -209,7 +209,7 @@
     },
     {
       "budget": 100,
-      "rule": "edm_severe",
+      "rule": "edm",
       "masked_mse": 7.340756428342501e-05,
       "masked_mse_low": 6.995757347697235e-05,
       "masked_mse_high": 7.712524185609073e-05,

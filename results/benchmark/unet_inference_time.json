@@ -1,15 +1,13 @@
 {
   "what": "U-Net inference time per image: forward pass + mean/std, data loading excluded",
-  "run": "runs/2026-12-16_203044_gaussian_w64_2080",
+  "run": "weights/unet_w64_2080",
   "checkpoint": "last",
   "epoch": 150,
   "parameters": 19594114,
   "samples_per_std": 1,
-  "inputs": "phase1_team_v2/dataset/phase1_v2/scarred/test/manifest.csv, first 64 rows, shape [2, 200, 300]",
+  "inputs": "benchmark/dataset/phase1_v2/scarred/test/manifest.csv, first 64 rows, shape [2, 200, 300]",
   "warmup_batches": 3,
   "torch": "2.15.0+cu132",
-  "date": "2026-12-17T16:00:22",
-  "command": "../../scripts/time_unet_inference.py --out ../../results/unet_inference_time.json",
   "results": [
     {
       "device": "NVIDIA GeForce RTX 3090",

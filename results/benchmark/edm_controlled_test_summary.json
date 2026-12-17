@@ -1,7 +1,7 @@
 {
   "examples": 624,
   "uncertainty_scale": 1.8956600351536528,
-  "checkpoint": "runs/edm-w64-mask60-90/best.pt",
+  "checkpoint": "weights/edm_w64_mask60_90/best.pt",
   "steps": 24,
   "samples": 32,
   "sigma_max": 5.0,

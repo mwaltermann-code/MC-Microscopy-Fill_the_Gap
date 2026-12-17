@@ -14,7 +14,7 @@ Notebook only:
 
 - N1 calibration (coverage_90 vs level); N2 val-test gap; N3 frame-change check;
   N4 masked MSE per frame in the scan loop; N5 scan history; N6 training curves;
-  T2 early U-Net sweep (transcribed from the project log).
+  T2 early U-Net sweep (numbers recorded by hand).
 
 Run from the repository root:
 
@@ -45,7 +45,7 @@ SCRIPT = "scripts/make_figures.py"
 UNET, EDM, LINEAR = "#257de0", "#f47230", "#8a8a8a"
 MODEL_COLOR = {"unet": UNET, "edm": EDM, "linear": LINEAR}
 MODEL_LABEL = {
-    "unet": "U-Net (ours)",
+    "unet": "U-Net",
     "edm": "Diffusion (EDM)",
     "linear": "Linear interp.",
 }
@@ -55,12 +55,12 @@ PATTERN_LABEL = {
     "random_rows": "Random rows",
     "pixel_runs": "Pixel runs",
 }
-RULE_LABEL = {"adaptive": "Std-guided (ours)", "regular": "Regular", "random": "Random"}
+RULE_LABEL = {"adaptive": "Std-guided", "regular": "Regular", "random": "Random"}
 RULE_HATCH = {"adaptive": None, "regular": "////", "random": "...."}
 RULE_ALPHA = {"adaptive": 1.0, "regular": 0.45, "random": 0.2}
 SPLIT_LABEL = {
-    "test": "Test sequence (2020-06-04)",
-    "val": "Validation sequence (2020-06-16)",
+    "test": "Test sequence (43 frames)",
+    "val": "Validation sequence (44 frames)",
 }
 TEXT, TEXT2, GRID = "#191919", "#666666", "#e3e3e3"
 MASK_CMAP = LinearSegmentedColormap.from_list("mask", ["#ffffff", "#191919"])
@@ -131,9 +131,8 @@ def benchmark(split: str) -> pd.DataFrame:
     name = "validation" if split == "val" else split
     unet = pd.read_csv(RESULTS / f"benchmark/unet_v2_{name}_comparison.csv")
     unet["model"] = unet["model"].map({"gaussian_w64_2080": "unet", "linear": "linear"})
-    edm = pd.read_csv(RESULTS / "benchmark/edm_mask_metrics_all_levels.csv")
-    edm = edm[(edm["model"] == "Severe") & (edm["split"] == name)].copy()
-    edm["model"] = "edm"
+    edm = pd.read_csv(RESULTS / "benchmark/edm_benchmark_metrics.csv")
+    edm = edm[edm["split"] == name].copy()
     cols = ["model", "pattern", "percent", "PSNR", "SSIM", "coverage_90"]
     out = pd.concat([unet[cols], edm[cols]], ignore_index=True)
     out["percent"] = out["percent"].astype(int)
@@ -143,7 +142,7 @@ def benchmark(split: str) -> pd.DataFrame:
 def scan_summary(split: str) -> pd.DataFrame:
     """Combined scan summary with columns model, rule (adaptive/regular/random), budget."""
     table = pd.read_csv(RESULTS / f"scanning/compare_{split}/summary.csv")
-    table["model"] = table["model"].map({"unet": "unet", "edm_severe": "edm"})
+    table["model"] = table["model"].map({"unet": "unet", "edm": "edm"})
     table["kind"] = [
         "random"
         if r.startswith("random")
@@ -284,9 +283,7 @@ def f3_psnr(split: str = "test", name: str = "F3_psnr_vs_masking") -> None:
                 label=MODEL_LABEL[model],
                 linestyle="--" if model == "linear" else "-",
             )
-            if (
-                model == "edm"
-            ):  # 70/80 %: teammate's own mask set (identity not checked)
+            if model == "edm":  # 70/80 %: separately generated mask set
                 extra = d[d["percent"].isin([70, 80])]
                 ax.plot(
                     extra["percent"],
@@ -310,14 +307,15 @@ def f3_psnr(split: str = "test", name: str = "F3_psnr_vs_masking") -> None:
                 f"results/benchmark/unet_v2_{'validation' if split == 'val' else split}"
                 "_comparison.csv"
             ),
-            "results/benchmark/edm_mask_metrics_all_levels.csv",
+            "results/benchmark/edm_benchmark_metrics.csv",
         ],
         f"""Masked PSNR on the benchmark {split} split (52 images per point) vs share of
 missing pixels, per mask pattern. U-Net and linear interpolation: benchmark v2 (10-90 %).
-Diffusion model ("Severe"): the teammate's evaluation at 20/40/60/90 % (benchmark v1, masks
-and targets byte-identical to the v2 levels) and at 70/80 % (open markers; the teammate's
-separate set, identity with v2 not checked). Each model is shown with its own evaluation;
-the models differ in training data and setup (table T1).""",
+Diffusion model: evaluated at 20/40/60/90 % (the same masks and targets as these benchmark
+v2 levels) and at 70/80 %; the other levels were not run because sampling is slow. 70/80 %
+(open markers): a separately generated mask set with the same patterns; whether it equals the
+benchmark v2 masks at these levels was not checked. The models differ in training data and
+setup (table T1).""",
     )
 
 
@@ -350,7 +348,7 @@ def t1_models() -> None:
     )
     unet_ms = 1000 * batch8["mean_seconds_per_image"]
     rows = [
-        ("Model", "U-Net (ours)", "Diffusion (EDM, teammate)"),
+        ("Model", "U-Net", "Diffusion (EDM)"),
         (
             "Output",
             "mean + std in one forward pass",
@@ -495,7 +493,7 @@ def f5_panel() -> None:
     columns = [
         ("U-Net, std-guided", u, "unet"),
         ("U-Net, regular", u, "regular"),
-        ("EDM, std-guided", e, "edm_severe"),
+        ("EDM, std-guided", e, "edm"),
         ("EDM, regular", e, "regular"),
     ]
     fig, axes = plt.subplots(2, 5, figsize=(7.2, 2.7), layout="constrained")
@@ -559,7 +557,7 @@ def n1_calibration() -> None:
                 markersize=4.5,
                 label=MODEL_LABEL[model],
             )
-            if model == "edm":  # 70/80 %: teammate's own mask set
+            if model == "edm":  # 70/80 %: separately generated mask set
                 extra = d[d["percent"].isin([70, 80])]
                 ax.plot(
                     extra["percent"],
@@ -580,12 +578,12 @@ def n1_calibration() -> None:
         "N1_calibration",
         [
             "results/benchmark/unet_v2_test_comparison.csv",
-            "results/benchmark/edm_mask_metrics_all_levels.csv",
+            "results/benchmark/edm_benchmark_metrics.csv",
         ],
         """Share of missing pixels whose error lies within the calibrated 90 % interval
 (|error| <= 1.645 std), benchmark test split. Target 0.9 (dotted). Each model's std is
-scaled by one factor fitted on its validation split. Diffusion 70/80 % (open markers): the
-teammate's separate mask set.""",
+scaled by one factor fitted on its validation split. Diffusion 70/80 % (open markers): a separately
+generated mask set with the same patterns.""",
     )
 
 
@@ -615,12 +613,12 @@ def n2_val_test() -> None:
         [
             "results/benchmark/unet_v2_validation_comparison.csv",
             "results/benchmark/unet_v2_test_comparison.csv",
-            "results/benchmark/edm_mask_metrics_all_levels.csv",
+            "results/benchmark/edm_benchmark_metrics.csv",
         ],
         """Masked PSNR on the validation split minus the test split, mean over the three
 mask patterns. U-Net (6.8-7.3 dB) and linear interpolation (5.3-6.7 dB) have a similar gap at
 every level, so for them it comes mostly from the images of the two splits. The diffusion
-model's gap falls from 7.1 dB at 20 % to 2.8 dB at 90 % (70/80 %: the teammate's separate
+model's gap falls from 7.1 dB at 20 % to 2.8 dB at 90 % (70/80 %: a separately generated
 mask set); the cause is not known.""",
     )
 
@@ -721,7 +719,7 @@ def n5_history() -> None:
         axes,
         (
             ("U-Net, std-guided", u, "unet_n75", UNET),
-            ("EDM, std-guided", e, "edm_severe_n75", EDM),
+            ("EDM, std-guided", e, "edm_n75", EDM),
             ("Regular grid", u, "regular_n75", TEXT2),
         ),
     ):
@@ -750,15 +748,17 @@ def n6_training() -> None:
     axes[0].set_xlabel("Epoch")
     axes[0].set_ylabel("Val masked PSNR (dB)")
     axes[0].set_title("U-Net (val set at 20-80 % masks)", color=TEXT)
-    # The fine-tune counts its updates from 0 again; shift it behind the 60k of run 2.
-    for run, alpha, shift in (
-        ("edm-width64-bs16", 0.35, 0),
-        ("edm-w64-ema999-60k", 0.6, 0),
-        ("edm-w64-mask60-90", 1.0, 60000),
+    # The fine-tune counts its updates from 0 again; shift it behind the 60k updates before it.
+    for run, label, alpha, shift in (
+        ("edm-width64-bs16", "5-50 % masks, EMA 0.9999", 0.35, 0),
+        ("edm-w64-ema999-60k", "continued, EMA 0.999", 0.6, 0),
+        ("edm-w64-mask60-90", "fine-tune at 60-90 % (final)", 1.0, 60000),
     ):
         h = pd.read_csv(RESULTS / f"training/{run}/validation_history.csv")
-        axes[1].plot(h["update"] + shift, h["PSNR"], color=EDM, alpha=alpha, label=run)
-    axes[1].set_xlabel("Update (fine-tune shifted to start at 60k)")
+        axes[1].plot(
+            h["update"] + shift, h["PSNR"], color=EDM, alpha=alpha, label=label
+        )
+    axes[1].set_xlabel("Update (cumulative over the three stages)")
     axes[1].set_ylabel("Val masked PSNR (dB)")
     axes[1].set_title("Diffusion (each run's own val set)", color=TEXT)
     axes[1].legend(frameon=False, fontsize=7)
@@ -777,9 +777,9 @@ between the runs, so values are comparable only within a run.""",
 
 
 def t2_sweep() -> None:
-    table = pd.read_csv(RESULTS / "training/night1_sweep_transcribed.csv", comment="#")
+    table = pd.read_csv(RESULTS / "training/unet_early_sweep.csv", comment="#")
     header = "| " + " | ".join(table.columns) + " |"
-    lines = ["# T2_night1_sweep", "", header, "|" + "---|" * len(table.columns)]
+    lines = ["# T2_unet_early_sweep", "", header, "|" + "---|" * len(table.columns)]
     lines += [
         "| " + " | ".join("" if pd.isna(v) else str(v) for v in row) + " |"
         for row in table.itertuples(index=False)
@@ -787,14 +787,15 @@ def t2_sweep() -> None:
     lines += [
         "",
         (
-            f"Made by `{SCRIPT}` from `results/training/night1_sweep_transcribed.csv`"
-            " (numbers transcribed from the project log; the sweep's own summary was "
-            "deleted). Early sweep at 5-50 % masks, not the final model."
+            f"Made by `{SCRIPT}` from `results/training/unet_early_sweep.csv` (numbers "
+            "recorded by hand from the sweep's summary, which was not kept; config "
+            "`configs/sweeps/early_sweep.yaml`). Early sweep at 5-50 % masks, not the "
+            "final model."
         ),
         "",
     ]
-    (FIGURES / "T2_night1_sweep.md").write_text("\n".join(lines))
-    print("wrote", FIGURES / "T2_night1_sweep.md")
+    (FIGURES / "T2_unet_early_sweep.md").write_text("\n".join(lines))
+    print("wrote", FIGURES / "T2_unet_early_sweep.md")
 
 
 MAKERS: dict[str, Callable[[], None]] = {

@@ -1,4 +1,4 @@
-# T2_night1_sweep
+# T2_unet_early_sweep
 
 | group | mode | width | lr | epochs | runs | val_mse_min | val_mse_max | val_psnr_min_db | val_psnr_max_db | note |
 |---|---|---|---|---|---|---|---|---|---|---|
@@ -14,4 +14,4 @@
 | B | gaussian | 32 |  | 50 | 1 | 4.44e-05 | 4.44e-05 |  |  | variance head detached; tie |
 | B | prob | 32 |  | 50 | 6 | 4e-05 | 4.26e-05 |  |  | beta {1; 0.1; 0.01} x latent_dim {2; 6}; latent unused (KL 0.0008-0.19) |
 
-Made by `scripts/make_figures.py` from `results/training/night1_sweep_transcribed.csv` (numbers transcribed from the project log; the sweep's own summary was deleted). Early sweep at 5-50 % masks, not the final model.
+Made by `scripts/make_figures.py` from `results/training/unet_early_sweep.csv` (numbers recorded by hand from the sweep's summary, which was not kept; config `configs/sweeps/early_sweep.yaml`). Early sweep at 5-50 % masks, not the final model.

@@ -1,11 +1,11 @@
 {
   "runs": [
-    "runs/2026-12-17_133158_scan_2020-06-16",
-    "runs/2026-12-17_135602_edm_severe/2026-12-17_135609_scan_2020-06-16"
+    "results/scanning/unet_val",
+    "results/scanning/edm_val"
   ],
   "labels": [
     "unet",
-    "edm_severe"
+    "edm"
   ],
   "repeats": [
     3,
@@ -15,9 +15,9 @@
   "shown": [
     "random (unet)",
     "regular (unet)",
-    "random (edm_severe)",
-    "regular (edm_severe)",
+    "random (edm)",
+    "regular (edm)",
     "unet",
-    "edm_severe"
+    "edm"
   ]
 }

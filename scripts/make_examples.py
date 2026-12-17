@@ -10,7 +10,7 @@ This is the only figure input that needs the models; ``scripts/make_figures.py``
 - F2: the damaged image of ``--pattern`` at ``--percent`` and both models' mean and
   calibrated std: U-Net (released weights, scale from ``results/benchmark/
   unet_calibration.json``), EDM (released weights, 32 samples, 24 steps, sigma_max 5,
-  rho 7, bf16, first seed 20000 as in the teammate's evaluation; scale from
+  rho 7, bf16, first seed 20000 as in the benchmark evaluation; scale from
   ``results/benchmark/edm_calibration.json``). Arrays in normalised units (raw / 65535).
 
 Output: ``results/examples/examples.npz`` and ``examples.json`` (settings and the masked

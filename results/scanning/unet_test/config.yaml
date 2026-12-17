@@ -1,28 +1,29 @@
-model:
-  run: runs/2026-12-16_203044_gaussian_w64_2080
+# Scan-loop simulation with the U-Net.
+# Run: python -m scanning.simulate --config configs/scan/simulate.yaml
+# Paths are relative to the repository root.
+
+model:                      # U-Net; for another model use `predictor` + `kwargs` instead
+  run: weights/unet_w64_2080   # frozen model (release weights, see README)
   checkpoint: last
-  n_samples: 1
+  n_samples: 1              # prior samples, prob mode only
   seed: 0
-calibration:
-  from: runs/2026-12-16_224612_phase1_gaussian_w64_2080_validation
-sequence:
-  manifest: dataset/data_analysis/split_manifest.csv
+
+calibration:                # std scale fitted on the benchmark v2 validation split (0.920)
+  from: results/benchmark/unet_calibration.json
+
+sequence:                   # test: date:2020-06-04 (43 frames); val: date:2020-06-16 (44 frames)
+  manifest: dataset/split_manifest.csv
   group: date:2020-06-04
   clean_root: dataset/clean
-budgets:
-- 50
-- 75
-- 100
-rules:
-- std_grid
-- random
-- regular
-method_label: unet
-decay: 0.9
-grid_share: 0.5
-seed: 0
-repeats: 3
-bootstrap: 2000
-figure_budget: 75
-save_maps: false
+
+budgets: [50, 75, 100]      # rows scanned per frame (25 / 37.5 / 50 % of 200)
+rules: [std_grid, random, regular]   # std_grid: std-guided rule; random, regular: baselines
+method_label: unet          # name of std_grid in all outputs (the model whose std selects rows)
+decay: 0.9                  # decay-scored rules: factor per scan on a scanned row's score
+grid_share: 0.5             # std_grid: floor(share * N) rows on the shifting regular grid
+seed: 0                     # frame-0 rows, random rows and ties (per budget and repeat)
+repeats: 3                  # loops per budget and rule with different seeds
+bootstrap: 2000             # resamples (over frames) for the intervals in summary.csv
+figure_budget: 75           # budget of the scan-history raster (panels: every budget)
+save_maps: false            # write recon / std tif per frame (repeat 0; ~0.5 GB for all)
 batch_size: 16

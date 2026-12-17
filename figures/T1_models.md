@@ -1,6 +1,6 @@
 # T1_models
 
-| Model | U-Net (ours) | Diffusion (EDM, teammate) |
+| Model | U-Net | Diffusion (EDM) |
 |---|---|---|
 | Output | mean + std in one forward pass | mean + std of 32 samples (24 steps) |
 | Parameters | 19.6 M | 13.0 M |
