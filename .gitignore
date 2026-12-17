@@ -1,0 +1,27 @@
+# Data, generated benchmark sets, run outputs, weights (weights: GitHub release)
+dataset/
+downloads/
+runs/
+release/
+*.pt
+*.ckpt
+benchmark/dataset/
+benchmark/demo*/
+benchmark/comparisons/
+
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+.pytest_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+
+# Editors, OS, secrets
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+.env
