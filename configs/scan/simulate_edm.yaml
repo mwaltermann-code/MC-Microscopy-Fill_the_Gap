@@ -1,0 +1,29 @@
+model:
+  predictor: src.diffusion.scan_predictor:EDMPredictor
+  kwargs:
+    checkpoint: runs/edm-w64-mask60-90/best.pt
+    samples: 32
+    steps: 24
+    sigma_max: 5.0
+    rho: 7.0
+    precision: bf16
+    seed: 20000
+calibration:
+  from: results/phase1b/severe/controlled/validation/uncertainty_calibration.json
+
+sequence:                   # test: date:2020-06-04 (43 frames); val: date:2020-06-16 (44 frames)
+  manifest: dataset/data_analysis/split_manifest.csv
+  group: date:2020-06-04
+  clean_root: dataset/clean
+
+budgets: [50, 75, 100]      # rows scanned per frame (25 / 37.5 / 50 % of 200)
+rules: [std_grid, random, regular]   # std_grid: our method; random, regular: baselines
+method_label: edm_severe          # name of std_grid in all outputs (the model whose std selects rows)
+decay: 0.9                  # decay-scored rules: factor per scan on a scanned row's score
+grid_share: 0.5             # std_grid: floor(share * N) rows on the shifting regular grid
+seed: 0                     # frame-0 rows, random rows and ties (per budget and repeat)
+repeats: 3                  # loops per budget and rule with different seeds
+bootstrap: 2000             # resamples (over frames) for the intervals in summary.csv
+figure_budget: 75           # budget of the scan-history raster (panels: every budget)
+save_maps: false            # write recon / std tif per frame (repeat 0; ~0.5 GB for all)
+batch_size: 8

@@ -1,0 +1,22 @@
+# Script C: scanned-row score check (python -m scanning.score_check). Plan: scan loop plan, 4b.
+# Paths are relative to the repository root.
+
+model:                      # our U-Net; for another model use `predictor` + `kwargs` instead
+  run: runs/2026-12-16_203044_gaussian_w64_2080   # frozen model (retrain plan step 6)
+  checkpoint: last
+  n_samples: 1              # prior samples, prob mode only
+  seed: 0
+
+calibration:                # std scale fitted on the benchmark v2 validation split (0.920)
+  from: runs/2026-12-16_224612_phase1_gaussian_w64_2080_validation
+
+sequence:                   # val sequence, so the score choice is not made on test
+  manifest: dataset/data_analysis/split_manifest.csv
+  group: date:2020-06-16
+  clean_root: dataset/clean
+
+budgets: [50, 75, 100]      # rows scanned per frame (25 / 37.5 / 50 % of 200); N <= 100
+seed: 0                     # row sets S_t and their complements
+k_range: [0.5, 2.0]         # decision rule: `error` if k is in this range (and overlap >= age)
+figure_budget: 75           # budget of the scatter figure
+batch_size: 16

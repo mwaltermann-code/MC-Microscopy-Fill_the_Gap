@@ -1,0 +1,6 @@
+# Benchmark data and scores are regenerated or produced locally (see PHASE1_BENCHMARK.md);
+# only code and docs are tracked.
+dataset/
+demo*/
+comparisons/
+__pycache__/

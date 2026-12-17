@@ -1,0 +1,49 @@
+# Sweep plan for night 1 (2026-12-15/16). Run with:
+#   python -m training.sweep --plan configs/sweeps/night1.yaml
+# Runs train one at a time in this order; the most important come first, so a sweep stopped
+# early still answers the main questions. Time estimates from measured epoch times on the
+# RTX 3090 (width 32: ~18 s/epoch mean and gaussian, ~25 s prob; width 48: ~30 s; width 64:
+# ~40 s); about 9.5 h in total.
+config: configs/dry_run.yaml
+runs_dir: runs/night1
+set:
+  - model.variance_head=detached
+
+runs:
+  # A1: noise floor. Current config, three seeds. ~45 min.
+  - name: A1_mean_w32_lr3e-4
+    set: [model.mode=mean]
+    grid:
+      - {s1: [seed=1], s2: [seed=2], s3: [seed=3]}
+
+  # A2: learning rate x width, mean mode, 50 epochs (w32 lr3e-4 is A1). ~3.6 h.
+  - name: A2_mean_w32
+    set: [model.mode=mean]
+    grid:
+      - {lr1e-4: [optim.lr=1.0e-4], lr1e-3: [optim.lr=1.0e-3]}
+  - name: A2_mean
+    set: [model.mode=mean]
+    grid:
+      - w48: ["model.channels=[48, 96, 192, 384]", model.bottleneck=384]
+        w64: ["model.channels=[64, 128, 256, 512]", model.bottleneck=512]
+      - {lr1e-4: [optim.lr=1.0e-4], lr3e-4: [optim.lr=3.0e-4], lr1e-3: [optim.lr=1.0e-3]}
+
+  # B: uncertainty on the current architecture (width 32, lr 3e-4). ~2.5 h.
+  # Gaussian: does the 90 % coverage settle now that the mean trains?
+  - name: B_gaussian_w32
+    set: [model.mode=gaussian]
+  # Prob: beta lower than 1 (beta*KL/N_missing would otherwise outweigh the MSE once the mean
+  # is good) x latent size.
+  - name: B_prob_w32
+    set: [model.mode=prob]
+    grid:
+      - {beta1: [loss.beta=1.0], beta1e-1: [loss.beta=0.1], beta1e-2: [loss.beta=0.01]}
+      - {z2: [model.latent_dim=2], z6: [model.latent_dim=6]}
+
+  # A3: does longer training pay off? 150 epochs, smallest and largest width. ~2.5 h.
+  # Last, because it is the least urgent: it can be cut if the night is short.
+  - name: A3_mean_150ep
+    set: [model.mode=mean, optim.lr=3.0e-4, optim.epochs=150]
+    grid:
+      - w32: ["model.channels=[32, 64, 128, 256]", model.bottleneck=256]
+        w64: ["model.channels=[64, 128, 256, 512]", model.bottleneck=512]

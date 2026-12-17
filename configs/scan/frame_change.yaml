@@ -1,0 +1,26 @@
+# Script A: frame-change check (python -m scanning.frame_change). Plan: scan loop plan, section 4.
+# Paths are relative to the repository root.
+
+model:                      # our U-Net; for another model use `predictor` + `kwargs` instead
+  run: runs/2026-12-16_203044_gaussian_w64_2080   # frozen model (retrain plan step 6)
+  checkpoint: last
+  n_samples: 1              # prior samples, prob mode only
+  seed: 0
+
+calibration:                # std scale fitted on the benchmark v2 validation split (0.920)
+  from: runs/2026-12-16_224612_phase1_gaussian_w64_2080_validation
+
+sequence:                   # test: date:2020-06-04 (43 frames); val: date:2020-06-16 (44 frames)
+  manifest: dataset/data_analysis/split_manifest.csv
+  group: date:2020-06-04
+  clean_root: dataset/clean
+
+budgets: [50, 75, 100]      # rows scanned per frame (25 / 37.5 / 50 % of 200)
+seed: 0                     # mask of budget N uses seed + N; also the far-pair draw
+lags: [1, 2, 3]             # pair distances in available frames
+top_fractions: [0.25, 0.5]  # top-M overlap, M as a share of the masked rows
+far_pairs: 200              # reference pairs, drawn at random ...
+far_min_distance: 15        # ... from frames at least this many positions apart
+figure_budget: 75           # budget shown in the argument figure, rasters and strip
+strip_frames: 6
+batch_size: 16
