@@ -1,14 +1,8 @@
 # weights/: released model weights
 
-The weight files are not in git; they are attached to the
-[GitHub release v1.0](https://github.com/mwaltermann-code/MC-Microscopy-Fill_the_Gap/releases/tag/v1.0).
-Download them into this folder, from the repository root:
+The weight files are part of the repository. To check them, from the repository root:
 
 ```bash
-URL=https://github.com/mwaltermann-code/MC-Microscopy-Fill_the_Gap/releases/download/v1.0
-mkdir -p weights/unet_w64_2080/checkpoints weights/edm_w64_mask60_90
-curl -L -o weights/unet_w64_2080/checkpoints/last.pt $URL/unet_w64_2080_last.pt
-curl -L -o weights/edm_w64_mask60_90/best.pt $URL/edm_w64_mask60_90_best.pt
 (cd weights && sha256sum -c SHA256SUMS)
 ```
 

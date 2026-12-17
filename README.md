@@ -13,8 +13,7 @@ choose which rows of the next frame to measure.
   outputs; runs without GPU, data or weights)
 - **Two-page summary and slides:** [`docs/summary.pdf`](docs/summary.pdf),
   [`docs/slides.pdf`](docs/slides.pdf)
-- **Model weights:** [GitHub release v1.0](https://github.com/mwaltermann-code/MC-Microscopy-Fill_the_Gap/releases/tag/v1.0)
-  (see [`weights/README.md`](weights/README.md))
+- **Model weights:** in [`weights/`](weights/README.md) (78 MB and 52 MB, included in the repository)
 
 ## Results
 
@@ -54,7 +53,7 @@ python -m data.download
 python -m scripts.build_benchmark
 pytest
 
-# 3. Weights from the release (see weights/README.md), then for example
+# 3. With the weights in weights/ (included), for example
 python -m evaluation.export_phase1 --run weights/unet_w64_2080 \
     --benchmark benchmark/dataset/phase1_v2 --split test --checkpoint last
 python -m scanning.simulate --config configs/scan/simulate.yaml

@@ -1,4 +1,4 @@
-# Data, generated benchmark sets, run outputs, weights (weights: GitHub release)
+# Data, generated benchmark sets, run outputs
 dataset/
 downloads/
 runs/
@@ -26,5 +26,5 @@ build/
 Thumbs.db
 .env
 
-# Released weights (attached to the GitHub release, not committed)
-weights/**/*.pt
+# Released weights are committed
+!weights/**/*.pt

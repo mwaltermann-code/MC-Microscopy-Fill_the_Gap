@@ -1,4 +1,4 @@
-"""Export the two final models as small weight files for the GitHub release.
+"""Export the two final models as small weight files in weights/.
 
 - U-Net: the frozen training checkpoint (``last.pt``, epoch 150) without optimizer and
   scheduler state. Kept: ``model``, ``config``, ``epoch``, ``step``, ``val_mse``. Written to
