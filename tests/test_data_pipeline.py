@@ -2,22 +2,23 @@
 
 from pathlib import Path
 
-import numpy as np
-import pytest
 import torch
 
-from create_dataset import acquisition_group, assign_groups, inspect_images
-from data_pipeline import DynamicInpaintingDataset, enforce_observed_pixels
+from data.create_dataset import acquisition_group, assign_groups, inspect_images
+from data.data_pipeline import DynamicInpaintingDataset, enforce_observed_pixels
+from data.download import image_folder
+from training import REPO_ROOT
 
-
-ROOT = Path(__file__).resolve().parent
-IMAGES = ROOT / "Images"
+# Unpacked Zenodo images, written by ``python -m data.download``.
+IMAGES = image_folder(REPO_ROOT / "downloads" / "Images")
 
 
 def test_source_inventory_and_grouping():
     records, _ = inspect_images(IMAGES)
     assert len(records) == 517
-    assert acquisition_group(Path("042.gwy.tiff")) == acquisition_group(Path("042.gwy (2).tiff"))
+    assert acquisition_group(Path("042.gwy.tiff")) == acquisition_group(
+        Path("042.gwy (2).tiff")
+    )
     assignments = assign_groups(records, 0.8, 0.1, 42)
     group_splits = {}
     checksum_splits = {}
@@ -29,10 +30,14 @@ def test_source_inventory_and_grouping():
 
 
 def test_dynamic_dataset_is_reproducible_and_epoch_varying(tmp_path):
-    source = next(path for path in IMAGES.iterdir() if path.name.endswith("gwy16bit.png"))
+    source = next(
+        path for path in IMAGES.iterdir() if path.name.endswith("gwy16bit.png")
+    )
     destination = tmp_path / source.name
     destination.write_bytes(source.read_bytes())
-    dataset = DynamicInpaintingDataset(tmp_path, variants_per_image=1, base_seed=7, augment=False)
+    dataset = DynamicInpaintingDataset(
+        tmp_path, variants_per_image=1, base_seed=7, augment=False
+    )
     first = dataset[0]
     repeat = dataset[0]
     assert torch.equal(first["missing_mask"], repeat["missing_mask"])
