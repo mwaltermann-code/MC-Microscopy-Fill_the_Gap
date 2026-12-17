@@ -19,13 +19,12 @@ from evaluation.predict import (
     summarise_by_damage_type,
     to_raw,
 )
-from models.prob_unet import ProbUNet
+from models.unet.prob_unet import ProbUNet
 from training import REPO_ROOT
 from training.config import load_config
 
 # isort: split
-# scar lives in src/, which the training package puts on sys.path.
-from scar import read_image
+from data.scar import read_image
 
 CONFIG = REPO_ROOT / "configs" / "dry_run.yaml"
 SMALL_MODEL = [

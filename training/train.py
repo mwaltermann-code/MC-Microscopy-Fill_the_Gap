@@ -32,7 +32,7 @@ import torch
 from torch import nn
 
 from evaluation.plots import save_curves, save_panel
-from models.prob_unet import ProbUNet
+from models.unet.prob_unet import ProbUNet
 from training.config import load_config, resolve_path
 from training.data import build_dataset, build_loader, selection_split
 from training.losses import (

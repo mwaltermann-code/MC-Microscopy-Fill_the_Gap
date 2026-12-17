@@ -26,8 +26,7 @@ from training.config import load_config
 from training.data import build_dataset, build_loader
 
 # isort: split
-# data_pipeline lives in src/, which the training package puts on sys.path.
-from data_pipeline import _read_grayscale
+from data.data_pipeline import _read_grayscale
 
 
 def time_single_process(dataset: Any, n_samples: int) -> dict[str, float]:

@@ -1,8 +1,10 @@
 """Exact training masks and fixed, balanced checkpoint validation."""
 
 from collections import Counter
+
 import numpy as np
-from src.generate_phase1_dataset import order, mask
+
+from benchmark.src.generate_phase1_dataset import mask, order
 
 PATTERNS = ("regular_rows", "random_rows", "pixel_runs")
 

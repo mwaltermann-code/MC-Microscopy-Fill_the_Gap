@@ -1,5 +1,5 @@
 model:
-  predictor: src.diffusion.scan_predictor:EDMPredictor
+  predictor: models.diffusion.scan_predictor:EDMPredictor
   kwargs:
     checkpoint: runs/edm-w64-mask60-90/best.pt
     samples: 32
@@ -12,7 +12,7 @@ calibration:
   from: results/phase1b/severe/controlled/validation/uncertainty_calibration.json
 
 sequence:                   # test: date:2020-06-04 (43 frames); val: date:2020-06-16 (44 frames)
-  manifest: dataset/data_analysis/split_manifest.csv
+  manifest: dataset/split_manifest.csv
   group: date:2020-06-04
   clean_root: dataset/clean
 

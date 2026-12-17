@@ -5,7 +5,7 @@ frame number. Frames are ordered by that number. Some numbers are missing, so th
 two available frames can span several scan intervals; the gap in seconds (from the times in the
 names) and in frame numbers is kept for every step, and nothing assumes equal steps.
 
-A sequence comes from a group of ``dataset/data_analysis/split_manifest.csv`` (e.g.
+A sequence comes from a group of ``dataset/split_manifest.csv`` (e.g.
 ``date:2020-06-04``, the test sequence) or from a folder and a glob pattern. Frames are loaded
 in normalised units (raw / 65535), as the model sees them.
 """
@@ -20,10 +20,7 @@ from pathlib import Path
 
 import numpy as np
 
-import training  # noqa: F401  (side effect: src/ on sys.path)
-
-# isort: split
-from data_pipeline import UINT16_SCALE, _read_grayscale
+from data.data_pipeline import UINT16_SCALE, _read_grayscale
 
 _NAME = re.compile(r"^(\d{4}-\d{2}-\d{2}_\d{2}-\d{2}-\d{2})__(\d+)([^.]*)\.")
 _TIME_FORMAT = "%Y-%m-%d_%H-%M-%S"

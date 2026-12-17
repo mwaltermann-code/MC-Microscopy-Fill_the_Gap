@@ -1,10 +1,10 @@
 """Local EDM experiment history, figures and cross-run reporting."""
+
 import csv
 import fcntl
 import json
 import os
 import time
-from pathlib import Path
 
 import torch
 from matplotlib.figure import Figure
@@ -21,7 +21,9 @@ def read_rows(path):
 def write_csv(path, rows):
     tmp = path.with_suffix(".tmp")
     with tmp.open("w", newline="") as stream:
-        writer = csv.DictWriter(stream, fieldnames=list(dict.fromkeys(k for r in rows for k in r)))
+        writer = csv.DictWriter(
+            stream, fieldnames=list(dict.fromkeys(k for r in rows for k in r))
+        )
         writer.writeheader()
         writer.writerows(rows)
     tmp.replace(path)
@@ -38,19 +40,42 @@ def compare(parent):
                 file = path.parent / split / "summary.json"
                 if file.exists():
                     summary = json.loads(file.read_text())
-                    row.update({f"{split}_{k}": v for k, v in summary["metrics"].items()})
+                    row.update(
+                        {f"{split}_{k}": v for k, v in summary["metrics"].items()}
+                    )
             rows.append(row)
         if rows:
             write_csv(parent / "comparison.csv", rows)
-            columns = ["run", "width", "update", "best_update", "missing_MSE", "PSNR", "SSIM",
-                       "spectrum_error", "parameters", "elapsed_seconds", "peak_gpu_MiB"]
+            columns = [
+                "run",
+                "width",
+                "update",
+                "best_update",
+                "missing_MSE",
+                "PSNR",
+                "SSIM",
+                "spectrum_error",
+                "parameters",
+                "elapsed_seconds",
+                "peak_gpu_MiB",
+            ]
             if any("test_PSNR" in row for row in rows):
                 columns.extend(["test_PSNR", "test_SSIM"])
-            lines = ["# EDM experiments", "", "Quality at the best validation update. Time includes validation.",
-                     "", " | ".join(columns), " | ".join(["---"] * len(columns))]
+            lines = [
+                "# EDM experiments",
+                "",
+                "Quality at the best validation update. Time includes validation.",
+                "",
+                " | ".join(columns),
+                " | ".join(["---"] * len(columns)),
+            ]
             for row in rows:
                 values = [row.get(k, "—") for k in columns]
-                lines.append(" | ".join(f"{v:.6g}" if isinstance(v, float) else str(v) for v in values))
+                lines.append(
+                    " | ".join(
+                        f"{v:.6g}" if isinstance(v, float) else str(v) for v in values
+                    )
+                )
             tmp = parent / "comparison.md.tmp"
             tmp.write_text("\n".join(lines) + "\n")
             tmp.replace(parent / "comparison.md")
@@ -60,8 +85,13 @@ class Tracker:
     def __init__(self, args, device, parameters, update):
         self.root = args.output
         self.device = device
-        self.meta = dict(width=args.base_width, parameters=parameters, seed=args.seed,
-                         batch_size=args.batch_size, precision=args.precision)
+        self.meta = {
+            "width": args.base_width,
+            "parameters": parameters,
+            "seed": args.seed,
+            "batch_size": args.batch_size,
+            "precision": args.precision,
+        }
         self.start = time.monotonic()
         self.peak = 0
         self.history = {}
@@ -77,15 +107,23 @@ class Tracker:
                 self.peak = max(self.peak, float(kept[-1]["peak_gpu_MiB"] or 0))
             self.history[group] = kept
         self.start -= elapsed
-        self.writer = SummaryWriter(str(self.root / "tensorboard"), purge_step=update + 1 if update else None)
+        self.writer = SummaryWriter(
+            str(self.root / "tensorboard"), purge_step=update + 1 if update else None
+        )
         for folder in ("plots", "visualizations"):
             (self.root / folder).mkdir(exist_ok=True)
 
     def log(self, group, update, **metrics):
         if self.device.type == "cuda":
-            self.peak = max(self.peak, torch.cuda.max_memory_allocated(self.device) / 2**20)
-        row = dict(update=update, **metrics, elapsed_seconds=round(time.monotonic() - self.start, 3),
-                   peak_gpu_MiB=round(self.peak, 2) if self.peak else "")
+            self.peak = max(
+                self.peak, torch.cuda.max_memory_allocated(self.device) / 2**20
+            )
+        row = dict(
+            update=update,
+            **metrics,
+            elapsed_seconds=round(time.monotonic() - self.start, 3),
+            peak_gpu_MiB=round(self.peak, 2) if self.peak else "",
+        )
         rows = self.history[group]
         path = self.root / f"{group}_history.csv"
         # Expand legacy CSV headers once on resume, leaving historical values blank.
@@ -107,13 +145,26 @@ class Tracker:
 
     def preview(self, update, images):
         fig = Figure(figsize=(16, 3.2), layout="constrained")
-        titles = ["Ground truth", "Damaged input", "EMA reconstruction", "Absolute error", "Sample SD (raw)"]
-        for i, (ax, title, data) in enumerate(zip(fig.subplots(1, 5), titles, images, strict=True)):
-            im = ax.imshow(data, cmap="gray" if i < 3 else "magma", vmin=0, vmax=1 if i < 3 else None)
+        titles = [
+            "Ground truth",
+            "Damaged input",
+            "EMA reconstruction",
+            "Absolute error",
+            "Sample SD (raw)",
+        ]
+        for i, (ax, title, data) in enumerate(
+            zip(fig.subplots(1, 5), titles, images, strict=True)
+        ):
+            im = ax.imshow(
+                data,
+                cmap="gray" if i < 3 else "magma",
+                vmin=0,
+                vmax=1 if i < 3 else None,
+            )
             ax.set_title(title)
             ax.set_axis_off()
             if i >= 3:
-                fig.colorbar(im, ax=ax, orientation="horizontal", shrink=.85)
+                fig.colorbar(im, ax=ax, orientation="horizontal", shrink=0.85)
         fig.suptitle(f"Validation • update {update:,}")
         fig.savefig(self.root / "visualizations" / f"step_{update:06d}.jpg", dpi=130)
 
@@ -121,17 +172,38 @@ class Tracker:
         val = self.history["validation"]
         best = next((r for r in reversed(val) if int(r["improved"])), {})
         current = val[-1]
-        summary = {**self.meta, "best_update": int(best["update"]) if best else None,
-                   **{k: float(best[k]) for k in ("missing_MSE", "PSNR", "SSIM", "spectrum_error") if best},
-                   **{k: current[k] for k in ("update", "elapsed_seconds", "peak_gpu_MiB")}}
+        summary = {
+            **self.meta,
+            "best_update": int(best["update"]) if best else None,
+            **{
+                k: float(best[k])
+                for k in ("missing_MSE", "PSNR", "SSIM", "spectrum_error")
+                if best
+            },
+            **{k: current[k] for k in ("update", "elapsed_seconds", "peak_gpu_MiB")},
+        }
         tmp = self.root / "run_summary.tmp"
         tmp.write_text(json.dumps(summary, indent=2) + "\n")
         os.replace(tmp, self.root / "run_summary.json")
         compare(self.root.parent)
         for group, fields in [
-            ("training", {"loss": "training_loss", "grad_norm": "gradient_norm", "learning_rate": "learning_rate"}),
-            ("validation", {"missing_MSE": "validation_mse", "PSNR": "validation_psnr",
-                            "SSIM": "validation_ssim", "spectrum_error": "spectrum_error"}),
+            (
+                "training",
+                {
+                    "loss": "training_loss",
+                    "grad_norm": "gradient_norm",
+                    "learning_rate": "learning_rate",
+                },
+            ),
+            (
+                "validation",
+                {
+                    "missing_MSE": "validation_mse",
+                    "PSNR": "validation_psnr",
+                    "SSIM": "validation_ssim",
+                    "spectrum_error": "spectrum_error",
+                },
+            ),
         ]:
             rows = self.history[group]
             if not rows:
@@ -139,8 +211,16 @@ class Tracker:
             for key, name in fields.items():
                 fig = Figure(figsize=(7, 4), layout="constrained")
                 ax = fig.subplots()
-                ax.plot([int(r["update"]) for r in rows], [float(r[key]) for r in rows],
-                        color="#087e82", marker="." if len(rows) < 80 else None)
-                ax.set(xlabel="Optimizer update", ylabel=key, title=f"{self.root.name} • {group}")
-                ax.grid(alpha=.2)
+                ax.plot(
+                    [int(r["update"]) for r in rows],
+                    [float(r[key]) for r in rows],
+                    color="#087e82",
+                    marker="." if len(rows) < 80 else None,
+                )
+                ax.set(
+                    xlabel="Optimizer update",
+                    ylabel=key,
+                    title=f"{self.root.name} • {group}",
+                )
+                ax.grid(alpha=0.2)
                 fig.savefig(self.root / "plots" / f"{name}.jpg", dpi=130)

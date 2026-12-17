@@ -50,7 +50,7 @@ class Predictor(Protocol):
 
 
 class UNetPredictor:
-    """The probabilistic U-Net of ``models.prob_unet`` as a predictor.
+    """The probabilistic U-Net of ``models.unet.prob_unet`` as a predictor.
 
     Parameters
     ----------

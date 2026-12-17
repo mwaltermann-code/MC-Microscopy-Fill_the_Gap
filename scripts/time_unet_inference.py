@@ -6,9 +6,9 @@ sample in gaussian mode). Inputs are real damaged images of benchmark v2 (test s
 `--images` manifest rows); data loading and the copy back to the CPU are not timed. CUDA is
 synchronised around each timed batch; `--warmup` batches are discarded.
 
-Run from the team repo root (`Fill_the_gap/Microscopy_Reconstruction/`):
+Run from the repository root:
 
-    .venv/bin/python ../../scripts/time_unet_inference.py --out ../../results/unet_inference_time.json
+    python -m scripts.time_unet_inference --out results/unet_inference_time.json
 """
 
 from __future__ import annotations
@@ -24,12 +24,9 @@ from pathlib import Path
 
 import torch
 
-sys.path.insert(0, str(Path.cwd()))
-from evaluation.predict import combine_samples, load_model  # noqa: E402
-from training.train import autocast  # noqa: E402
-
-sys.path.insert(0, str(Path.cwd() / "src"))
-from data_pipeline import ManifestInpaintingDataset  # noqa: E402
+from data.data_pipeline import ManifestInpaintingDataset
+from evaluation.predict import combine_samples, load_model
+from training.train import autocast
 
 
 def load_inputs(manifest: Path, n: int) -> torch.Tensor:
@@ -53,7 +50,7 @@ def time_batches(model, x, batch, device, bf16, channels_last, warmup, repeats):
             t0 = time.perf_counter()
             with autocast(device, bf16):
                 means, logvars = model.sample(xb, 1, None)
-            mean, std = combine_samples(means, logvars)
+            _mean, _std = combine_samples(means, logvars)  # timed, result unused
             if device.type == "cuda":
                 torch.cuda.synchronize()
             dt = time.perf_counter() - t0
@@ -67,7 +64,7 @@ def main() -> None:
     p.add_argument("--run", default="runs/2026-12-16_203044_gaussian_w64_2080")
     p.add_argument("--checkpoint", default="last")
     p.add_argument(
-        "--manifest", default="phase1_team_v2/dataset/phase1_v2/scarred/test/manifest.csv"
+        "--manifest", default="benchmark/dataset/phase1_v2/scarred/test/manifest.csv"
     )
     p.add_argument("--images", type=int, default=64)
     p.add_argument("--warmup", type=int, default=3)
@@ -92,7 +89,9 @@ def main() -> None:
         repeats = a.repeats if gpu else max(5, a.repeats // 4)
         per_image = time_batches(model, x, batch, device, gpu, gpu, a.warmup, repeats)
         row = {
-            "device": torch.cuda.get_device_name(0) if gpu else platform.processor() or "cpu",
+            "device": torch.cuda.get_device_name(0)
+            if gpu
+            else platform.processor() or "cpu",
             "device_type": dev_name,
             "batch_size": batch,
             "bf16": gpu,

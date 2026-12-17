@@ -3,7 +3,7 @@
 # of the first sweep (w64, lr 3e-4, 150 epochs; best validation epoch 100); the variance head
 # settings follow the later gaussian run (detached head, soft log-variance clamp [-14, -4]).
 # Training masks: a target missing fraction is drawn per mask (20-80 %), then scar.py masks
-# are drawn until one lies within the tolerance (src/mask_sampler.py). Checkpoints are
+# are drawn until one lies within the tolerance (data/mask_sampler.py). Checkpoints are
 # selected on val_2080, a fixed set made with the same sampler on the val images
 # (python -m training.make_fixed_set).
 seed: 1

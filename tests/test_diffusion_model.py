@@ -2,7 +2,7 @@
 
 import torch
 
-from src.diffusion.model import EDMConfig, MicroscopyEDM, model_from_config
+from models.diffusion.model import EDMConfig, MicroscopyEDM, model_from_config
 
 
 def tiny_model(attention: bool = True) -> MicroscopyEDM:

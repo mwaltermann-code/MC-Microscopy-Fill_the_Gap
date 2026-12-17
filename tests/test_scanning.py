@@ -12,7 +12,7 @@ import torch
 import yaml
 
 from evaluation.predict import predict_mean_std
-from models.prob_unet import ProbUNet
+from models.unet.prob_unet import ProbUNet
 from scanning.inference import (
     FunctionPredictor,
     RowInference,
@@ -48,8 +48,8 @@ from training import REPO_ROOT
 from training.config import load_config
 
 # isort: split
-from data_pipeline import _make_sample
-from scar import apply_scar
+from data.data_pipeline import _make_sample
+from data.scar import apply_scar
 
 CONFIG = REPO_ROOT / "configs" / "dry_run.yaml"
 SMALL_MODEL = [
@@ -60,7 +60,7 @@ SMALL_MODEL = [
     "model.latent_dim=2",
     "model.fcomb_width=8",
 ]
-MANIFEST = REPO_ROOT / "dataset" / "data_analysis" / "split_manifest.csv"
+MANIFEST = REPO_ROOT / "dataset" / "split_manifest.csv"
 
 
 def make_run(tmp_path: Path, mode: str) -> Path:

@@ -35,7 +35,7 @@ from typing import Any
 
 import numpy as np
 
-from scar import METHODS, make_mask
+from data.scar import METHODS, make_mask
 
 RANDOM_KINDS = ("uniform", "integers", "choice")
 CONFIG_KEYS = (

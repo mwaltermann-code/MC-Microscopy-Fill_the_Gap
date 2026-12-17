@@ -2,8 +2,7 @@
 
 This repository includes a native-PyTorch, mask-conditioned EDM for the
 single-channel 200×300 dataset. It uses dynamic training damage and fixed
-validation/test manifests. Checked-in ZIP archives are extracted safely and
-idempotently on first use; existing extracted files are never overwritten.
+validation/test manifests. The dataset is built once with `python -m data.download`.
 
 ## Model contract
 
@@ -14,7 +13,7 @@ Loader-facing tensors remain in `[0, 1]`:
 - the model reflect-pads to 200×304 internally and crops before returning;
 - measured pixels are copied back after every sampling update.
 
-The main API is implemented in `src/diffusion/model.py`:
+The main API is implemented in `models/diffusion/model.py`:
 
 ```python
 loss = model.training_loss(target, damaged, missing_mask)
@@ -31,7 +30,7 @@ the internal `[-1, 1]` diffusion convention.
 Verify the optimization path by overfitting eight fixed examples:
 
 ```bash
-python -m src.diffusion.train \
+python -m models.diffusion.train \
     --dataset-root dataset \
     --output runs/edm-overfit \
     --overfit-samples 8 \
@@ -47,7 +46,7 @@ The default command uses the width-48, bottleneck-attention architecture,
 BF16, EMA, and the settings in the challenge plan:
 
 ```bash
-CUDA_VISIBLE_DEVICES=0 python -m src.diffusion.train \
+CUDA_VISIBLE_DEVICES=0 python -m models.diffusion.train \
     --dataset-root dataset \
     --output runs/edm-width48
 ```
@@ -55,11 +54,11 @@ CUDA_VISIBLE_DEVICES=0 python -m src.diffusion.train \
 Useful controlled variants are:
 
 ```bash
-CUDA_VISIBLE_DEVICES=1 python -m src.diffusion.train --dataset-root dataset \
+CUDA_VISIBLE_DEVICES=1 python -m models.diffusion.train --dataset-root dataset \
     --output runs/edm-width64 --base-width 64
-CUDA_VISIBLE_DEVICES=2 python -m src.diffusion.train --dataset-root dataset \
+CUDA_VISIBLE_DEVICES=2 python -m models.diffusion.train --dataset-root dataset \
     --output runs/edm-no-attention --no-attention
-CUDA_VISIBLE_DEVICES=3 python -m src.diffusion.train --dataset-root dataset \
+CUDA_VISIBLE_DEVICES=3 python -m models.diffusion.train --dataset-root dataset \
     --output runs/edm-seed2 --seed 2
 ```
 
@@ -67,7 +66,7 @@ Each run writes `latest.pt`, the best EMA checkpoint as `best.pt`, and
 the resolved arguments. Resume only with matching architecture options:
 
 ```bash
-python -m src.diffusion.train --dataset-root dataset --output runs/edm-width48 \
+python -m models.diffusion.train --dataset-root dataset --output runs/edm-width48 \
     --resume runs/edm-width48/latest.pt
 ```
 
@@ -76,21 +75,21 @@ python -m src.diffusion.train --dataset-root dataset --output runs/edm-width48 \
 Fit uncertainty calibration on validation data:
 
 ```bash
-python -m src.diffusion.infer \
+python -m models.diffusion.infer \
     --checkpoint runs/edm-width48/best.pt \
     --dataset-root dataset \
-    --split validation \
+    --split val \
     --calibrate
 ```
 
 Then apply exactly that scale to test data:
 
 ```bash
-python -m src.diffusion.infer \
+python -m models.diffusion.infer \
     --checkpoint runs/edm-width48/best.pt \
     --dataset-root dataset \
     --split test \
-    --calibration-json runs/edm-width48/validation/uncertainty_calibration.json
+    --calibration-json runs/edm-width48/val/uncertainty_calibration.json
 ```
 
 Inference writes:
@@ -108,9 +107,9 @@ uniformly spaced row masks in memory. Run the four retained-row budgets with:
 
 ```bash
 for fraction in 0.75 0.50 0.33 0.25; do
-    python -m src.diffusion.infer --checkpoint runs/edm-width48/best.pt \
-        --dataset-root dataset --split validation --retained-rows "$fraction" \
-        --calibration-json runs/edm-width48/validation/uncertainty_calibration.json
+    python -m models.diffusion.infer --checkpoint runs/edm-width48/best.pt \
+        --dataset-root dataset --split val --retained-rows "$fraction" \
+        --calibration-json runs/edm-width48/val/uncertainty_calibration.json
 done
 ```
 
@@ -119,7 +118,7 @@ These runs never write new damaged inputs into the dataset.
 ## Focused tests
 
 ```bash
-python -m pytest -q src/diffusion/test_model.py src/test_data_pipeline.py
+python -m pytest -q tests/test_diffusion_model.py tests/test_data_pipeline.py
 ```
 
 For quick CLI checks, use `--limit` during inference and

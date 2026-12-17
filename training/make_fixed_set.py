@@ -34,10 +34,9 @@ from training.data import build_mask_sampler
 from training.run_dir import collect_meta
 
 # isort: split
-# data_pipeline, mask_sampler and scar live in src/, which the training package puts on sys.path.
-from data_pipeline import EXPECTED_SHAPE, IMAGE_EXTENSIONS, _read_grayscale
-from mask_sampler import TargetCoverageSampler
-from scar import apply_scar, write_image
+from data.data_pipeline import EXPECTED_SHAPE, IMAGE_EXTENSIONS, _read_grayscale
+from data.mask_sampler import TargetCoverageSampler
+from data.scar import apply_scar, write_image
 
 LABEL = "target"
 

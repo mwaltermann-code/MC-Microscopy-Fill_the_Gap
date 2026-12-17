@@ -1,6 +1,6 @@
 """Datasets and data loaders for training and evaluation.
 
-Builds the team's datasets from ``src/data_pipeline.py`` with the settings of the ``data``
+Builds the team's datasets from ``data/data_pipeline.py`` with the settings of the ``data``
 section of a config:
 
 - train: ``DynamicInpaintingDataset`` on ``<root>/clean/train``, masks made on the fly; call
@@ -26,13 +26,12 @@ from torch.utils.data import DataLoader, Dataset
 from training.config import resolve_path
 
 # isort: split
-# data_pipeline lives in src/, which the training package puts on sys.path.
-from data_pipeline import (
+from data.data_pipeline import (
     DynamicInpaintingDataset,
     ManifestInpaintingDataset,
     seed_worker,
 )
-from mask_sampler import TargetCoverageSampler
+from data.mask_sampler import TargetCoverageSampler
 
 SPLITS = ("train", "val", "test")
 DEFAULT_VAL_SPLIT = "val"

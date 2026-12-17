@@ -46,14 +46,10 @@ well as the std of frame t itself.
 
 ## 2. Setup
 
-Branch `Var_Unet` of the team repository. Python 3.12 with `venv/requirements.txt`,
-`venv/requirements-ml.txt` and `pyyaml` (tests: `pytest`).
+Python 3.11 or later with the dependencies of `pyproject.toml` (`pip install -e ".[dev]"`).
 
-Data: the sequences come from `dataset/data_analysis/split_manifest.csv` (in
-`data_analysis.zip`) and the clean frames in `dataset/clean/test/` and `dataset/clean/val/`.
-Unzip `dataset/data_analysis/data_analysis.zip`, `dataset/clean/test/test.zip` and
-`dataset/clean/val/validation.zip` in their folders. The manifest names the split `val`, so the
-folder must be `dataset/clean/val` (not `validation`).
+Data: the sequences come from `dataset/split_manifest.csv` and the clean frames in
+`dataset/clean/test/` and `dataset/clean/val/`, all written by `python -m data.download`.
 
 | Sequence | Group in the manifest | Frames | Use |
 |---|---|---|---|
@@ -83,14 +79,15 @@ The simplest way is a per-image function in the convention of the team benchmark
 import numpy as np
 from scanning.inference import FunctionPredictor
 
+
 def make_predictor(device, checkpoint):
-    model = load_my_model(checkpoint, device)          # your code
+    model = load_my_model(checkpoint, device)  # your code
 
     def fill(image, missing):
         # image: [200, 300] float32, raw / 65535, unscanned rows are 0
         # missing: [200, 300] bool, True = not measured (as in the benchmark)
-        mean, std = model.sample_mean_std(image, missing)   # your code, e.g. 32 draws
-        return mean, std            # both [200, 300], normalised units (NOT x 65535)
+        mean, std = model.sample_mean_std(image, missing)  # your code, e.g. 32 draws
+        return mean, std  # both [200, 300], normalised units (NOT x 65535)
 
     return FunctionPredictor(fill)
 ```

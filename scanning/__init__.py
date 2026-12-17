@@ -5,8 +5,4 @@ fills in the rest and its std says where it is unsure. The package holds the sha
 (frame sequences, model inference, row scores and selection rules, metrics) and three entry
 points: ``frame_change`` (A), ``score_check`` (C) and ``simulate`` (B). Usage and outputs:
 ``scanning/README.md``.
-
-Importing ``training`` puts the repository's ``src/`` folder on ``sys.path`` (team data pipeline).
 """
-
-import training  # noqa: F401  (side effect: src/ on sys.path)

@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Build leakage-safe clean splits and fixed validation/test scar sets."""
 
 from __future__ import annotations
@@ -16,8 +15,7 @@ from pathlib import Path
 
 import numpy as np
 
-from scar import read_image
-
+from data.scar import read_image
 
 IMAGE_EXTENSIONS = {".png", ".tif", ".tiff"}
 EXPECTED_SHAPE = (200, 300)
@@ -36,7 +34,9 @@ def acquisition_group(path: Path) -> str:
     date = re.match(r"(\d{4}-\d{2}-\d{2})", path.name)
     if date:
         return f"date:{date.group(1)}"
-    number = re.match(r"0*(\d+)\.gwy(?:\s*\(\d+\))?\.(?:tif|tiff)$", path.name, re.IGNORECASE)
+    number = re.match(
+        r"0*(\d+)\.gwy(?:\s*\(\d+\))?\.(?:tif|tiff)$", path.name, re.IGNORECASE
+    )
     if number:
         return f"gwy:{int(number.group(1)):03d}"
     return f"file:{path.stem}"
@@ -56,11 +56,15 @@ def inspect_images(source: Path) -> tuple[list[dict[str, object]], list[str]]:
             rejected.append(f"{path.name}: unreadable ({exc})")
             continue
         if image.ndim != 2 or image.shape != EXPECTED_SHAPE:
-            rejected.append(f"{path.name}: shape={image.shape}, expected grayscale {EXPECTED_SHAPE}")
+            rejected.append(
+                f"{path.name}: shape={image.shape}, expected grayscale {EXPECTED_SHAPE}"
+            )
             continue
         checksum = sha256(path)
         if checksum in seen_checksums:
-            rejected.append(f"{path.name}: exact duplicate of {seen_checksums[checksum].name}")
+            rejected.append(
+                f"{path.name}: exact duplicate of {seen_checksums[checksum].name}"
+            )
             continue
         seen_checksums[checksum] = path
         accepted.append(
@@ -114,14 +118,18 @@ def assign_groups(
     # Fill the largest remaining absolute deficit. Whole groups are indivisible,
     # so final counts are intentionally approximate.
     for _, group_records in available:
-        split = max(ratios, key=lambda name: (targets[name] - counts[name], ratios[name]))
+        split = max(
+            ratios, key=lambda name: (targets[name] - counts[name], ratios[name])
+        )
         result[split].extend(group_records)
         counts[split] += len(group_records)
 
     return result
 
 
-def write_clean_splits(assignments: dict[str, list[dict[str, object]]], output: Path) -> Path:
+def write_clean_splits(
+    assignments: dict[str, list[dict[str, object]]], output: Path
+) -> Path:
     clean_root = output / "clean"
     rows: list[dict[str, object]] = []
     for split, records in assignments.items():
@@ -155,7 +163,9 @@ def write_clean_splits(assignments: dict[str, list[dict[str, object]]], output: 
     return manifest
 
 
-def generate_fixed_set(clean_dir: Path, output_dir: Path, seed: int, scar_script: Path) -> None:
+def generate_fixed_set(
+    clean_dir: Path, output_dir: Path, seed: int, scar_script: Path
+) -> None:
     command = [
         sys.executable,
         str(scar_script),
@@ -221,8 +231,12 @@ def main(argv: list[str] | None = None) -> int:
 
     if not args.skip_fixed:
         scar_script = Path(__file__).resolve().with_name("scar.py")
-        generate_fixed_set(output / "clean" / "val", output / "scarred" / "val", 2, scar_script)
-        generate_fixed_set(output / "clean" / "test", output / "scarred" / "test", 3, scar_script)
+        generate_fixed_set(
+            output / "clean" / "val", output / "scarred" / "val", 2, scar_script
+        )
+        generate_fixed_set(
+            output / "clean" / "test", output / "scarred" / "test", 3, scar_script
+        )
     return 0
 
 

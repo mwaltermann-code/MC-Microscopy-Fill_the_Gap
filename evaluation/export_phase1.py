@@ -25,9 +25,9 @@ Steps:
 Usage (from the repository root)::
 
     python -m evaluation.export_phase1 --run runs/<training run> \\
-        --benchmark phase1_team_v2/dataset/phase1_v2 --split validation --checkpoint last
+        --benchmark benchmark/dataset/phase1_v2 --split validation --checkpoint last
 
-Scoring is then done with the team's tools from the benchmark bundle root (``phase1_team_v2/``,
+Scoring is then done with the team's tools from the benchmark bundle root (``benchmark/``,
 two levels above ``--benchmark``; the command is printed).
 """
 
@@ -55,8 +55,7 @@ from training.run_dir import collect_meta, create_run_dir, write_run_files
 from training.train import set_backends
 
 # isort: split
-# data_pipeline lives in src/, which the training package puts on sys.path.
-from data_pipeline import UINT16_SCALE, ManifestInpaintingDataset, _read_grayscale
+from data.data_pipeline import UINT16_SCALE, ManifestInpaintingDataset, _read_grayscale
 
 SPLITS = ("validation", "test")
 # Level and std floor of the benchmark's calibration (PHASE1_BENCHMARK.md, EDM section).

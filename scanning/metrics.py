@@ -20,8 +20,7 @@ from evaluation.predict import coverage
 from scanning.selection import row_rms
 
 # isort: split
-# evaluate lives in src/, which the training package (imported above) puts on sys.path.
-from evaluate import compute_metrics
+from evaluation.evaluate import compute_metrics
 
 COVERAGE_LEVEL = 0.9
 

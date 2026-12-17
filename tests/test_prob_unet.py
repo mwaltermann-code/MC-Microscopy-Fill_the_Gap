@@ -5,7 +5,7 @@ from __future__ import annotations
 import pytest
 import torch
 
-from models.prob_unet import ProbUNet, pad_amounts, soft_clamp
+from models.unet.prob_unet import ProbUNet, pad_amounts, soft_clamp
 from training import REPO_ROOT
 from training.config import load_config
 

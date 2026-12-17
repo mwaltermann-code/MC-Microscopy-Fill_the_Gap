@@ -18,9 +18,8 @@ from training.data import build_dataset, selection_split
 from training.make_fixed_set import write_fixed_set
 
 # isort: split
-# data_pipeline and mask_sampler live in src/, which the training package puts on sys.path.
-from data_pipeline import EXPECTED_SHAPE, ManifestInpaintingDataset
-from mask_sampler import TargetCoverageSampler, draw_value
+from data.data_pipeline import EXPECTED_SHAPE, ManifestInpaintingDataset
+from data.mask_sampler import TargetCoverageSampler, draw_value
 
 CONFIG = REPO_ROOT / "configs" / "gaussian_w64_2080.yaml"
 OLD_CONFIG = REPO_ROOT / "configs" / "dry_run.yaml"

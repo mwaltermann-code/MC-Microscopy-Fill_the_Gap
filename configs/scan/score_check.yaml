@@ -11,7 +11,7 @@ calibration:                # std scale fitted on the benchmark v2 validation sp
   from: runs/2026-12-16_224612_phase1_gaussian_w64_2080_validation
 
 sequence:                   # val sequence, so the score choice is not made on test
-  manifest: dataset/data_analysis/split_manifest.csv
+  manifest: dataset/split_manifest.csv
   group: date:2020-06-16
   clean_root: dataset/clean
 

@@ -54,16 +54,15 @@ from evaluation.plots import (
     save_profiles,
     save_spectra,
 )
-from models.prob_unet import ProbUNet
+from models.unet.prob_unet import ProbUNet
 from training.config import load_config, resolve_path
 from training.data import build_dataset, build_loader
 from training.run_dir import collect_meta, create_run_dir, write_run_files
 from training.train import autocast, set_backends, to_device
 
 # isort: split
-# data_pipeline and evaluate live in src/, which the training package puts on sys.path.
-from data_pipeline import UINT16_SCALE, _read_grayscale, _resolve_source
-from evaluate import compute_metrics
+from data.data_pipeline import UINT16_SCALE, _read_grayscale, _resolve_source
+from evaluation.evaluate import compute_metrics
 
 # Run directory names start with "YYYY-MM-DD_HHMMSS_".
 _STAMP_LENGTH = len("YYYY-MM-DD_HHMMSS_")

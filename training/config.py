@@ -14,13 +14,12 @@ from typing import Any
 
 import yaml
 
-from models.prob_unet import CLAMP_MODES
+from models.unet.prob_unet import CLAMP_MODES
 from training import REPO_ROOT
 from training.losses import LIKELIHOODS
 
 # isort: split
-# mask_sampler lives in src/, which the training package puts on sys.path.
-from mask_sampler import TargetCoverageSampler
+from data.mask_sampler import TargetCoverageSampler
 
 MODES = ("mean", "gaussian", "prob")
 VARIANCE_HEADS = ("detached", "shared")

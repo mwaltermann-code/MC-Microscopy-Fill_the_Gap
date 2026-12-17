@@ -11,8 +11,8 @@ from collections.abc import Sequence
 from dataclasses import asdict, dataclass
 
 import torch
-import torch.nn as nn
 import torch.nn.functional as F
+from torch import nn
 
 
 def _group_count(channels: int, maximum: int = 16) -> int:
@@ -22,12 +22,16 @@ def _group_count(channels: int, maximum: int = 16) -> int:
     return 1
 
 
-def _expand_sigma(sigma: torch.Tensor | float, batch: int, device: torch.device) -> torch.Tensor:
+def _expand_sigma(
+    sigma: torch.Tensor | float, batch: int, device: torch.device
+) -> torch.Tensor:
     sigma = torch.as_tensor(sigma, device=device, dtype=torch.float32)
     if sigma.ndim == 0:
         sigma = sigma.repeat(batch)
     if sigma.shape != (batch,):
-        raise ValueError(f"sigma must be scalar or shape ({batch},), got {tuple(sigma.shape)}")
+        raise ValueError(
+            f"sigma must be scalar or shape ({batch},), got {tuple(sigma.shape)}"
+        )
     return sigma
 
 
@@ -39,7 +43,9 @@ class FourierNoiseEmbedding(nn.Module):
         if embedding_dim % 2:
             raise ValueError("embedding_dim must be even")
         half = embedding_dim // 2
-        frequencies = torch.exp(-math.log(10_000.0) * torch.arange(half) / max(half - 1, 1))
+        frequencies = torch.exp(
+            -math.log(10_000.0) * torch.arange(half) / max(half - 1, 1)
+        )
         self.register_buffer("frequencies", frequencies)
         self.projection = nn.Sequential(
             nn.Linear(embedding_dim, embedding_dim * 4),
@@ -60,7 +66,9 @@ class FourierNoiseEmbedding(nn.Module):
 class ConditionedResidualBlock(nn.Module):
     """Residual block with scale-and-shift noise conditioning."""
 
-    def __init__(self, in_channels: int, out_channels: int, embedding_dim: int, dropout: float) -> None:
+    def __init__(
+        self, in_channels: int, out_channels: int, embedding_dim: int, dropout: float
+    ) -> None:
         super().__init__()
         self.norm1 = nn.GroupNorm(_group_count(in_channels), in_channels)
         self.conv1 = nn.Conv2d(in_channels, out_channels, 3, padding=1)
@@ -68,7 +76,11 @@ class ConditionedResidualBlock(nn.Module):
         self.norm2 = nn.GroupNorm(_group_count(out_channels), out_channels)
         self.dropout = nn.Dropout(dropout)
         self.conv2 = nn.Conv2d(out_channels, out_channels, 3, padding=1)
-        self.skip = nn.Identity() if in_channels == out_channels else nn.Conv2d(in_channels, out_channels, 1)
+        self.skip = (
+            nn.Identity()
+            if in_channels == out_channels
+            else nn.Conv2d(in_channels, out_channels, 1)
+        )
 
     def forward(self, x: torch.Tensor, embedding: torch.Tensor) -> torch.Tensor:
         residual = self.skip(x)
@@ -95,7 +107,9 @@ class SpatialSelfAttention(nn.Module):
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
         batch, channels, height, width = x.shape
-        qkv = self.qkv(self.norm(x)).reshape(batch, 3, self.heads, self.head_dim, height * width)
+        qkv = self.qkv(self.norm(x)).reshape(
+            batch, 3, self.heads, self.head_dim, height * width
+        )
         query, key, value = qkv.unbind(dim=1)
         query = query.transpose(-2, -1)
         key = key.transpose(-2, -1)
@@ -120,7 +134,9 @@ class ConditionalUNet(nn.Module):
         if len(widths) != 4:
             raise ValueError("exactly four resolution widths are required")
         if blocks_per_level != 2:
-            raise ValueError("this implementation requires two residual blocks per level")
+            raise ValueError(
+                "this implementation requires two residual blocks per level"
+            )
         self.widths = widths
         self.input = nn.Conv2d(3, widths[0], 3, padding=1)
         self.noise_embedding = FourierNoiseEmbedding(widths[0])
@@ -133,21 +149,29 @@ class ConditionalUNet(nn.Module):
             self.encoder_blocks.append(
                 nn.ModuleList(
                     (
-                        ConditionedResidualBlock(current, width, embedding_dim, dropout),
+                        ConditionedResidualBlock(
+                            current, width, embedding_dim, dropout
+                        ),
                         ConditionedResidualBlock(width, width, embedding_dim, dropout),
                     )
                 )
             )
-            self.downsamples.append(nn.Conv2d(width, widths[level + 1], 3, stride=2, padding=1))
+            self.downsamples.append(
+                nn.Conv2d(width, widths[level + 1], 3, stride=2, padding=1)
+            )
             current = widths[level + 1]
 
         self.middle = nn.ModuleList(
             (
                 ConditionedResidualBlock(current, widths[-1], embedding_dim, dropout),
-                ConditionedResidualBlock(widths[-1], widths[-1], embedding_dim, dropout),
+                ConditionedResidualBlock(
+                    widths[-1], widths[-1], embedding_dim, dropout
+                ),
             )
         )
-        self.attention = SpatialSelfAttention(widths[-1]) if attention else nn.Identity()
+        self.attention = (
+            SpatialSelfAttention(widths[-1]) if attention else nn.Identity()
+        )
 
         self.upsample_convs = nn.ModuleList()
         self.decoder_blocks = nn.ModuleList()
@@ -157,7 +181,9 @@ class ConditionalUNet(nn.Module):
             self.decoder_blocks.append(
                 nn.ModuleList(
                     (
-                        ConditionedResidualBlock(width * 2, width, embedding_dim, dropout),
+                        ConditionedResidualBlock(
+                            width * 2, width, embedding_dim, dropout
+                        ),
                         ConditionedResidualBlock(width, width, embedding_dim, dropout),
                     )
                 )
@@ -173,7 +199,9 @@ class ConditionalUNet(nn.Module):
         embedding = self.noise_embedding(noise_level)
         x = self.input(x)
         skips: list[torch.Tensor] = []
-        for blocks, downsample in zip(self.encoder_blocks, self.downsamples, strict=True):
+        for blocks, downsample in zip(
+            self.encoder_blocks, self.downsamples, strict=True
+        ):
             for block in blocks:
                 x = block(x, embedding)
             skips.append(x)
@@ -184,8 +212,12 @@ class ConditionalUNet(nn.Module):
             if index == 0:
                 x = self.attention(x)
 
-        for upsample, blocks, skip in zip(self.upsample_convs, self.decoder_blocks, reversed(skips), strict=True):
-            x = F.interpolate(x, size=skip.shape[-2:], mode="bilinear", align_corners=False)
+        for upsample, blocks, skip in zip(
+            self.upsample_convs, self.decoder_blocks, reversed(skips), strict=True
+        ):
+            x = F.interpolate(
+                x, size=skip.shape[-2:], mode="bilinear", align_corners=False
+            )
             x = upsample(x)
             x = torch.cat((x, skip), dim=1)
             for block in blocks:
@@ -244,7 +276,9 @@ class MicroscopyEDM(nn.Module):
         return left, right, top, bottom
 
     @classmethod
-    def _pad(cls, tensor: torch.Tensor, padding: tuple[int, int, int, int]) -> torch.Tensor:
+    def _pad(
+        cls, tensor: torch.Tensor, padding: tuple[int, int, int, int]
+    ) -> torch.Tensor:
         return F.pad(tensor, padding, mode="reflect") if any(padding) else tensor
 
     @staticmethod
@@ -255,11 +289,15 @@ class MicroscopyEDM(nn.Module):
         return tensor[..., top:height_end, left:width_end]
 
     @staticmethod
-    def _validate_images(target: torch.Tensor, damaged: torch.Tensor, missing_mask: torch.Tensor) -> None:
+    def _validate_images(
+        target: torch.Tensor, damaged: torch.Tensor, missing_mask: torch.Tensor
+    ) -> None:
         if target.ndim != 4 or target.shape[1] != 1:
             raise ValueError(f"expected target [B,1,H,W], got {tuple(target.shape)}")
         if target.shape != damaged.shape or target.shape != missing_mask.shape:
-            raise ValueError("target, damaged, and missing_mask must have identical shapes")
+            raise ValueError(
+                "target, damaged, and missing_mask must have identical shapes"
+            )
         missing_per_sample = missing_mask.flatten(1).sum(dim=1)
         if torch.any(missing_per_sample <= 0):
             raise ValueError("every sample must contain at least one missing pixel")
@@ -274,7 +312,9 @@ class MicroscopyEDM(nn.Module):
         batch = noisy.shape[0]
         sigma_vector = _expand_sigma(sigma, batch, noisy.device)
         sigma_image = sigma_vector[:, None, None, None].to(noisy.dtype)
-        sigma_data = torch.as_tensor(self.config.sigma_data, device=noisy.device, dtype=noisy.dtype)
+        sigma_data = torch.as_tensor(
+            self.config.sigma_data, device=noisy.device, dtype=noisy.dtype
+        )
         denominator = torch.sqrt(sigma_image.square() + sigma_data.square())
         c_in = denominator.reciprocal()
         c_skip = sigma_data.square() / denominator.square()
@@ -298,7 +338,9 @@ class MicroscopyEDM(nn.Module):
         padding and cropping are handled here.
         """
         if noisy.shape != damaged.shape or noisy.shape != missing_mask.shape:
-            raise ValueError("noisy, damaged, and missing_mask must have identical shapes")
+            raise ValueError(
+                "noisy, damaged, and missing_mask must have identical shapes"
+            )
         padding = self._padding(*noisy.shape[-2:])
         result = self._denoise_padded(
             self._pad(noisy, padding),
@@ -322,8 +364,13 @@ class MicroscopyEDM(nn.Module):
         missing_mask = self._pad(missing_mask.float(), padding)
 
         batch = target.shape[0]
-        log_sigma = torch.randn(batch, device=target.device) * self.config.p_std + self.config.p_mean
-        sigma = log_sigma.exp().clamp(self.config.sigma_min, self.config.sigma_max_train)
+        log_sigma = (
+            torch.randn(batch, device=target.device) * self.config.p_std
+            + self.config.p_mean
+        )
+        sigma = log_sigma.exp().clamp(
+            self.config.sigma_min, self.config.sigma_max_train
+        )
         sigma_image = sigma[:, None, None, None].to(target.dtype)
         noisy = target + missing_mask * sigma_image * torch.randn_like(target)
         denoised = self._denoise_padded(noisy, sigma, damaged, missing_mask)
@@ -334,7 +381,9 @@ class MicroscopyEDM(nn.Module):
         target = self._crop(target, padding)
         missing_mask = self._crop(missing_mask, padding)
         squared_error = (denoised - target).float().square() * missing_mask.float()
-        per_sample = squared_error.flatten(1).sum(dim=1) / missing_mask.float().flatten(1).sum(dim=1).clamp_min(1.0)
+        per_sample = squared_error.flatten(1).sum(dim=1) / missing_mask.float().flatten(
+            1
+        ).sum(dim=1).clamp_min(1.0)
         sigma_data = self.config.sigma_data
         weight = (sigma.square() + sigma_data**2) / ((sigma * sigma_data).square())
         return (weight * per_sample).mean()
@@ -369,7 +418,11 @@ class MicroscopyEDM(nn.Module):
         rho: float = 7.0,
     ) -> torch.Tensor:
         """Generate samples shaped ``[S,B,1,H,W]`` in image space ``[0,1]``."""
-        if damaged.ndim != 4 or damaged.shape[1] != 1 or damaged.shape != missing_mask.shape:
+        if (
+            damaged.ndim != 4
+            or damaged.shape[1] != 1
+            or damaged.shape != missing_mask.shape
+        ):
             raise ValueError("damaged and missing_mask must have shape [B,1,H,W]")
         if isinstance(seeds, int):
             seeds = (seeds,)
@@ -404,9 +457,14 @@ class MicroscopyEDM(nn.Module):
                 euler = observed * damaged_model + missing * euler
 
                 if next_sigma > 0:
-                    next_denoised = self._denoise_padded(euler, next_sigma, damaged_model, missing)
+                    next_denoised = self._denoise_padded(
+                        euler, next_sigma, damaged_model, missing
+                    )
                     next_derivative = (euler - next_denoised) / next_sigma
-                    state = state + (next_sigma - sigma) * (derivative + next_derivative) * 0.5
+                    state = (
+                        state
+                        + (next_sigma - sigma) * (derivative + next_derivative) * 0.5
+                    )
                     state = observed * damaged_model + missing * state
                 else:
                     state = euler

@@ -39,9 +39,8 @@ from training.data import build_dataset, build_mask_sampler
 from training.run_dir import collect_meta, create_run_dir, write_run_files
 
 # isort: split
-# data_pipeline and mask_sampler live in src/, which the training package puts on sys.path.
-from data_pipeline import EXPECTED_SHAPE
-from mask_sampler import TargetCoverageSampler
+from data.data_pipeline import EXPECTED_SHAPE
+from data.mask_sampler import TargetCoverageSampler
 
 ROW_METHODS = ("random_rows", "regular_rows")
 BIN_WIDTH = 0.1
