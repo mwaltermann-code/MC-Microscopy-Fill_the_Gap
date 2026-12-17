@@ -15,8 +15,9 @@ Model section of a scanning config (keys)::
     predictor: <module>:<factory>   # ... any other model: factory(**kwargs, device=...)
     kwargs: {}
 
-Calibration section: ``from: runs/<evaluation run>`` (reads ``calibration.json``) or
-``scale: <number>``; the std is multiplied by that scale.
+Calibration section: ``from: runs/<evaluation run>`` (reads ``calibration.json``), ``from:
+<file>.json`` (a JSON file with a ``scale`` key) or ``scale: <number>``; the std is
+multiplied by that scale.
 
 A model with a per-image function in the convention of the team benchmark
 (``predict(image, missing)``, ``missing`` True = not measured) is wrapped by
@@ -181,7 +182,7 @@ def load_predictor(section: dict[str, Any], device: torch.device) -> Predictor:
 
 
 def load_scale(section: dict[str, Any]) -> float:
-    """Calibration scale from ``from`` (an evaluation run) or ``scale`` (a number).
+    """Calibration scale from ``from`` (evaluation run or JSON file) or ``scale``.
 
     Raises
     ------
@@ -195,7 +196,9 @@ def load_scale(section: dict[str, Any]) -> float:
     if "scale" in section:
         scale = float(section["scale"])
     else:
-        path = resolve_path(section["from"]) / "calibration.json"
+        path = resolve_path(section["from"])
+        if not path.is_file():  # an evaluation run directory
+            path = path / "calibration.json"
         if not path.is_file():
             raise FileNotFoundError(f"calibration file not found: {path}")
         scale = float(json.loads(path.read_text())["scale"])

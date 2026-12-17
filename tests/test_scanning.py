@@ -185,6 +185,8 @@ def test_load_scale(tmp_path: Path) -> None:
     (tmp_path / "calibration.json").write_text(json.dumps({"scale": 0.92}))
     assert load_scale({"from": str(tmp_path)}) == pytest.approx(0.92)
     assert load_scale({"scale": 2}) == 2.0
+    (tmp_path / "edm.json").write_text(json.dumps({"scale": 1.9}))
+    assert load_scale({"from": str(tmp_path / "edm.json")}) == pytest.approx(1.9)
     with pytest.raises(ValueError):
         load_scale({})
 

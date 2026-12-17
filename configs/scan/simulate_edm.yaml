@@ -1,7 +1,7 @@
 model:
   predictor: models.diffusion.scan_predictor:EDMPredictor
   kwargs:
-    checkpoint: runs/edm-w64-mask60-90/best.pt
+    checkpoint: weights/edm_w64_mask60_90/best.pt
     samples: 32
     steps: 24
     sigma_max: 5.0
@@ -9,7 +9,7 @@ model:
     precision: bf16
     seed: 20000
 calibration:
-  from: results/phase1b/severe/controlled/validation/uncertainty_calibration.json
+  from: results/benchmark/edm_calibration.json
 
 sequence:                   # test: date:2020-06-04 (43 frames); val: date:2020-06-16 (44 frames)
   manifest: dataset/split_manifest.csv
